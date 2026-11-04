@@ -45,7 +45,13 @@
     })();
   </script>
 
-  <!-- PWA Manifest -->
+  <!-- PWA & Mobile Web App Meta Tags -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nellai72">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.json">
 </head>
 <body class="app-body">
@@ -151,6 +157,20 @@
         </div>
       </form>
 
+      <!-- PWA Fast Install Banner -->
+      <div id="pwaLoginInstallBanner" class="pwa-login-install-banner" style="display: none;" onclick="pwaManager.promptInstall()">
+        <div class="pwa-login-install-left">
+          <div class="pwa-install-icon-badge">
+            <i data-lucide="smartphone"></i>
+          </div>
+          <div>
+            <div style="font-weight: 700; font-size: 0.88rem; color: #0f172a;">Install Nellai72 App</div>
+            <div style="font-size: 0.74rem; color: #64748b;">Add to Home Screen for 1-tap fast live tracking</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-xs btn-primary" style="pointer-events: none;">Install</button>
+      </div>
+
     </div>
   </div>
 
@@ -219,6 +239,12 @@
           Female
         </button>
       </div>
+
+      <!-- PWA Install Button -->
+      <button type="button" class="btn btn-sm btn-outline pwa-install-btn" id="pwaInstallBtn" style="display: none;" onclick="pwaManager.promptInstall()" title="Install App to Home Screen">
+        <i data-lucide="download"></i>
+        <span class="pwa-btn-label">Install App</span>
+      </button>
 
       <div class="user-auth-pill" id="userAuthPill">
         <!-- Injected via JavaScript -->
@@ -1621,6 +1647,7 @@
   <script src="js/where-is-my-bus.js"></script>
   <script src="js/Bus.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/pwa.js"></script>
   <script src="js/app.js"></script>
 
 </body>

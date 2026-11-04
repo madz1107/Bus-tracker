@@ -1,18 +1,33 @@
 {
-  "name": "Nellai72 City Bus Live Tracking",
+  "id": "/",
+  "name": "Nellai72 - Tirunelveli City Bus Live Tracking",
   "short_name": "Nellai72",
-  "description": "Real-time Tirunelveli City Bus GPS Tracking & Driver Cockpit",
-  "start_url": "/",
+  "description": "Real-time Tirunelveli City Bus GPS Tracking, Live ETA, and Passenger Radar",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
-  "orientation": "portrait",
+  "categories": ["travel", "navigation", "transportation"],
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/1042/1042263.png",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
