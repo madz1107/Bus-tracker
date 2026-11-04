@@ -121,3 +121,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+

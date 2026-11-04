@@ -181,3 +181,4 @@ class PWAManager {
 
 // Global Singleton
 window.pwaManager = new PWAManager();
+
