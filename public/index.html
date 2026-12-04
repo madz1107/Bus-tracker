@@ -64,12 +64,12 @@
       
       <!-- Brand Header -->
       <div class="login-card-brand">
-        <div class="logo-icon-wrap" style="width: 50px; height: 50px;">
-          <i data-lucide="bus" style="width: 28px; height: 28px;"></i>
+        <div class="logo-icon-wrap login-brand-icon">
+          <i data-lucide="bus"></i>
           <span class="live-beacon"></span>
         </div>
         <div>
-          <h1 class="brand-name" style="font-size: 1.65rem;">Nellai<span class="brand-highlight">72</span></h1>
+          <h1 class="brand-name login-brand-title">Nellai<span class="brand-highlight">72</span></h1>
           <p class="brand-tagline">Tirunelveli Smart Transit Network</p>
         </div>
       </div>
@@ -111,18 +111,18 @@
           <i data-lucide="log-in"></i> Sign In to Portal
         </button>
 
-        <div id="passengerGuestAction" style="margin-top: 0.9rem;">
-          <div style="display: flex; align-items: center; margin-bottom: 0.8rem; color: #94a3b8; font-size: 0.78rem;">
+        <div id="passengerGuestAction" class="login-guest-action">
+          <div class="login-or-divider">
             <span style="flex: 1; height: 1px; background: #e2e8f0;"></span>
             <span style="padding: 0 10px; font-weight: 700; text-transform: uppercase;">Or Instant Access</span>
             <span style="flex: 1; height: 1px; background: #e2e8f0;"></span>
           </div>
-          <button type="button" class="btn btn-outline btn-block" style="border-color: #3b82f6; color: #1d4ed8; font-weight: 700; padding: 11px; border-radius: 10px; justify-content: center; background: #eff6ff;" onclick="app.continueAsGuest()">
+          <button type="button" class="btn btn-outline btn-block login-guest-btn" onclick="app.continueAsGuest()">
             <i data-lucide="zap" style="color: #f59e0b; fill: #f59e0b; width: 16px; height: 16px;"></i> Instant Login
           </button>
         </div>
 
-        <div id="passengerAuthToggle" style="margin-top: 1.1rem; text-align: center; font-size: 0.88rem; color: #64748b;">
+        <div id="passengerAuthToggle" class="login-auth-toggle">
           New Passenger? <a href="javascript:void(0)" onclick="app.toggleAuthMode('register')" style="color: #2563eb; font-weight: 700; text-decoration: none;">Create Free Account</a>
         </div>
       </form>
@@ -152,7 +152,7 @@
         <button type="submit" class="btn btn-success btn-block btn-lg" id="btnFsRegister">
           <i data-lucide="user-plus"></i> Register as Passenger
         </button>
-        <div style="margin-top: 1.1rem; text-align: center; font-size: 0.88rem; color: #64748b;">
+        <div class="login-auth-toggle">
           Already have an account? <a href="javascript:void(0)" onclick="app.toggleAuthMode('login')" style="color: #2563eb; font-weight: 700; text-decoration: none;">Sign In here</a>
         </div>
       </form>
