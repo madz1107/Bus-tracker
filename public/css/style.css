@@ -76,6 +76,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -937,7 +938,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: clamp(0.75rem, 2.5vw, 1.5rem);
 }
 
 .portal-view {
@@ -1085,6 +1086,12 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 
 .form-col {
   flex: 1;
+  min-width: 0;
+}
+
+.form-group,
+.search-field {
+  min-width: 0;
 }
 
 /* ========================================================
@@ -1094,11 +1101,19 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
-  padding: 2.5rem 2rem;
-  margin-bottom: 2rem;
+  padding: clamp(1rem, 3vw, 2.5rem) clamp(0.9rem, 3vw, 2rem);
+  margin-bottom: clamp(1rem, 2.5vw, 2rem);
   box-shadow: var(--shadow-sm);
   position: relative;
   overflow: hidden;
+}
+
+.btn-find-nearest-stop {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: var(--white);
+  z-index: 10;
 }
 
 .passenger-hero::after {
@@ -1137,31 +1152,93 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 .hero-title {
-  font-size: 2.25rem;
+  font-size: clamp(1.38rem, 4vw, 2.25rem);
   font-weight: 800;
   color: var(--slate-900);
   margin-bottom: 0.6rem;
   line-height: 1.15;
+  text-wrap: balance;
 }
 
 .hero-subtitle {
-  font-size: 1rem;
+  font-size: clamp(0.86rem, 2vw, 1rem);
   color: var(--slate-600);
   max-width: 720px;
-  margin-bottom: 1.8rem;
+  margin-bottom: clamp(1rem, 2.5vw, 1.8rem);
 }
 
 /* Search Card */
 .search-card {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   align-items: flex-end;
   background: var(--white);
-  padding: 1.25rem;
+  padding: clamp(0.9rem, 2.5vw, 1.25rem);
   border-radius: var(--radius-lg);
   border: 1px solid var(--slate-200);
   box-shadow: var(--shadow-md);
+}
+
+.bus-search-field {
+  grid-column: span 2;
+}
+
+.bus-search-btn {
+  grid-column: span 1;
+  height: 44px;
+}
+
+.route-selected-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.nearest-stop-shell {
+  padding: clamp(0.25rem, 1.5vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  min-block-size: min(78dvh, 720px);
+}
+
+.nearest-stop-map-box {
+  width: 100%;
+  height: clamp(230px, 40dvh, 360px);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.draw-route-map-box {
+  width: 100%;
+  height: clamp(220px, 42dvh, 400px);
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.modal-split-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 0.75rem;
+}
+
+.modal-two-col-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.fav-preset-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 6px;
 }
 
 .btn-search {
@@ -1178,6 +1255,8 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-bottom: 1.25rem;
 }
 
@@ -1199,7 +1278,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 .section-title {
-  font-size: 1.35rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
   font-weight: 800;
   color: var(--slate-900);
 }
@@ -1239,7 +1318,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
    ======================================================== */
 .priority-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1.25rem;
   margin-bottom: 1.5rem;
 }
@@ -1436,7 +1515,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 /* Fleet Cards Grid */
 .fleet-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.25rem;
 }
 
@@ -1616,13 +1695,14 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 .wimb-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.6rem;
 }
 
 /* Split Main Grid */
 .wimb-main-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 1.25rem;
   min-height: 640px;
 }
@@ -1636,6 +1716,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   min-height: 550px;
+  min-width: 0;
 }
 
 .wimb-map-canvas {
@@ -1715,19 +1796,22 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
-  padding: 1.5rem;
+  padding: clamp(0.9rem, 2.5vw, 1.5rem);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
   overflow-y: auto;
   max-height: 750px;
+  min-width: 0;
 }
 
 .timeline-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .panel-heading {
@@ -2365,7 +2449,7 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 .admin-page-title {
-  font-size: 1.85rem;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
   font-weight: 800;
 }
 
@@ -2376,14 +2460,16 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 
 .admin-quick-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 /* Admin KPI Grid */
 .admin-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .kpi-card {
@@ -2431,29 +2517,54 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
-  padding: 1.25rem;
+  padding: clamp(0.9rem, 2.5vw, 1.25rem);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
 }
 
 .admin-map-header, .admin-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.admin-map-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 100%;
+}
+
+.admin-map-filters .form-control {
+  width: auto;
+  min-width: 140px;
+  flex: 1 1 auto;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 220px;
+  max-width: 320px;
 }
 
 .admin-section-title {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
   font-weight: 800;
   color: var(--slate-900);
 }
 
 .admin-fleet-map-canvas {
   width: 100%;
-  height: 480px;
+  height: clamp(260px, 46dvh, 480px);
   border-radius: var(--radius-md);
 }
 
@@ -2482,12 +2593,16 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   background: var(--slate-50);
 }
 
-.table-responsive {
+.table-responsive,
+.eta-table-responsive {
   overflow-x: auto;
+  max-inline-size: 100%;
+  overscroll-behavior-x: contain;
 }
 
 .admin-route-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -3350,13 +3465,18 @@ html[data-portal-lock] .login-portal-badge {
    ======================================================== */
 .admin-shell {
   display: flex;
-  min-height: calc(100vh - 70px); /* Assuming 70px header */
+  min-height: calc(100dvh - 110px);
   background: var(--slate-50);
-  margin: -1.5rem; /* Negate portal-view padding to go full width */
+  margin: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .admin-sidebar {
   width: 260px;
+  flex-shrink: 0;
   background: var(--white);
   border-right: 1px solid var(--slate-200);
   display: flex;
@@ -3433,7 +3553,8 @@ html[data-portal-lock] .login-portal-badge {
 /* Admin Main Content Area */
 .admin-main-content {
   flex-grow: 1;
-  padding: 2rem;
+  min-width: 0;
+  padding: clamp(0.85rem, 2.5vw, 2rem);
   overflow-y: auto;
   height: calc(100vh - 70px);
 }
@@ -3444,15 +3565,27 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 .admin-section-header {
-  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-bottom: clamp(1rem, 2.5vw, 2rem);
 }
 
 /* Manage Routes Grid */
-.admin-routes-grid {
+.admin-routes-grid,
+.admin-route-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-stop-route-selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 0.75rem;
 }
 
 .admin-route-card {
@@ -3643,21 +3776,94 @@ html[data-portal-lock] .login-portal-badge {
 
 @media (max-width: 992px) {
   .search-card {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bus-search-field {
+    grid-column: span 2;
+  }
+  .route-selected-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .wimb-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
   }
-  .wimb-map-wrapper {
-    min-height: 400px;
+  .wimb-map-wrapper,
+  .wimb-map-canvas {
+    min-height: clamp(260px, 42dvh, 420px);
+    height: clamp(260px, 42dvh, 420px);
+  }
+  .wimb-timeline-panel {
+    max-height: none;
+    overflow-y: visible;
+  }
+  .admin-shell {
+    flex-direction: column;
+    margin: 0;
+    min-height: auto;
+  }
+  .admin-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--slate-200);
+    padding: 0.75rem 1rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .admin-sidebar-brand {
+    padding: 0;
+    margin-bottom: 0;
+    font-size: 1rem;
+  }
+  .admin-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0;
+    gap: 0.4rem;
+    width: 100%;
+    order: 3;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-nav-btn {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .admin-sidebar-footer {
+    padding: 0;
+    border-top: none;
+  }
+  .admin-main-content {
+    height: auto;
+    overflow-y: visible;
+    padding: clamp(0.75rem, 2.5vw, 1.5rem);
+  }
+  .admin-stops-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .btn-find-nearest-stop {
+    position: static;
+    width: 100%;
+    margin-bottom: 0.85rem;
   }
 }
 
 @media (max-width: 640px) {
   .app-header {
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 0.75rem;
+    gap: 0.55rem;
+    padding: 0.6rem 0.75rem;
   }
   .header-left {
     width: 100%;
@@ -3667,26 +3873,68 @@ html[data-portal-lock] .login-portal-badge {
   .header-right {
     width: 100%;
     justify-content: center;
+    gap: 0.4rem;
   }
   .portal-nav {
     width: 100%;
     justify-content: space-around;
   }
-  .search-card {
-    grid-template-columns: 1fr;
+  .nav-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.82rem;
   }
-  .btn-search {
+  .passenger-mode-tabs {
+    width: 100%;
+  }
+  .passenger-mode-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.8rem;
+    padding: 0.48rem 0.6rem;
+  }
+  .search-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .btn-search,
+  .bus-search-field,
+  .bus-search-btn {
     grid-column: span 1;
+    width: 100%;
+  }
+  .form-row {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .modal-split-grid,
+  .modal-two-col-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .priority-cards-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .wimb-header-hud {
     flex-direction: column;
     align-items: flex-start;
+    padding: 0.9rem;
   }
-  .hero-title {
-    font-size: 1.65rem;
+  .wimb-hud-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.65rem;
+  }
+  .wimb-actions {
+    width: 100%;
+  }
+  .wimb-actions #wimbBusSelector {
+    flex: 1 1 100%;
+  }
+  .wimb-map-wrapper,
+  .wimb-map-canvas {
+    min-height: clamp(230px, 38dvh, 340px);
+    height: clamp(230px, 38dvh, 340px);
   }
   .smart-crowd-alert {
     flex-direction: column;
@@ -3698,6 +3946,55 @@ html[data-portal-lock] .login-portal-badge {
   }
   .crowd-buttons-grid {
     gap: 0.4rem;
+  }
+  .route-stop-row {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.75rem;
+  }
+  .floating-alarm-widget {
+    bottom: 0.75rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-width: none;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+  }
+  .toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+  .modal-overlay {
+    padding: 0.65rem;
+  }
+  .modal-card {
+    max-height: min(94dvh, 740px);
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+  .offline-standby-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.1rem;
+  }
+  .cond-map-canvas {
+    height: clamp(210px, 35dvh, 280px);
+  }
+  .card-header-row {
+    flex-wrap: wrap;
+  }
+  .search-input-wrap {
+    max-width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  :where(.btn-sm, .btn-lg, .form-control, .nav-tab, .admin-nav-btn, .passenger-mode-tab) {
+    min-block-size: 44px;
   }
 }
 
@@ -4036,7 +4333,7 @@ html[data-portal-lock] .login-portal-badge {
 
 .favorite-commutes-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 1rem;
 }
 

@@ -1516,7 +1516,7 @@ class PassengerController {
             <i data-lucide="x" style="width: 14px; height: 14px;"></i> ${closeBtnText}
           </button>
         </div>
-        <div class="priority-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+        <div class="priority-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem;">
           ${cardsHtml}
         </div>
       </div>

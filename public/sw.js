@@ -6,7 +6,7 @@
  *  - Real-time APIs (/api/*, Supabase, Socket.IO): Network-First (Never stale live bus data)
  */
 
-const CACHE_NAME = 'nellai72-pwa-v1.0.6';
+const CACHE_NAME = 'nellai72-pwa-v1.0.7';
 
 const PRECACHE_ASSETS = [
   '/',

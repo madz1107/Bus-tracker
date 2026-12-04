@@ -371,7 +371,7 @@
     <!-- ======================================================== -->
     <section id="portalPassenger" class="portal-view active">
       <div class="passenger-hero">
-        <button class="btn btn-outline" style="position: absolute; top: 1.5rem; right: 1.5rem; background: white; z-index: 10;" onclick="passenger.findNearestStop()">
+        <button class="btn btn-outline btn-find-nearest-stop" onclick="passenger.findNearestStop()">
           <i data-lucide="crosshair"></i> <span data-i18n="findNearestStop">Find Nearest Stop</span>
         </button>
         <div class="hero-content">
@@ -421,7 +421,7 @@
 
           <!-- PANEL 1: Stop-to-Stop Search (Default Mode) -->
           <div id="panelStopToStop" class="search-card passenger-panel active" style="margin-bottom: 1.5rem;">
-            <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+            <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.25rem;">
               <h3 style="margin: 0; color: #0f172a; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
                 <i data-lucide="compass" style="color: #2563eb; width: 20px; height: 20px;"></i> <span>Plan Journey: Stop to Stop</span>
               </h3>
@@ -466,7 +466,7 @@
               </div>
 
               <!-- Interactive Routes Table -->
-              <div class="routes-table-container">
+              <div class="routes-table-container" tabindex="0" role="region" aria-label="Tirunelveli bus routes directory">
                 <table class="routes-interactive-table" id="passengerRoutesTable">
                   <thead>
                     <tr>
@@ -485,7 +485,7 @@
 
               <!-- Route Specific Journey Selector (Revealed when a route row is selected) -->
               <div id="routeSelectedBox" style="display: none; margin-top: 1.25rem; padding: 1.25rem; background: #f8fafc; border: 2px solid #3b82f6; border-radius: 12px; box-shadow: 0 4px 12px rgba(59,130,246,0.08);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
                   <h4 id="routeSelectedBoxTitle" style="margin: 0; color: #0f172a; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
                     <!-- Populated dynamically -->
                   </h4>
@@ -494,7 +494,7 @@
                   </button>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: flex-end;">
+                <div class="route-selected-grid">
                   <div class="search-field">
                     <label for="routeTableBoardingSelect"><i data-lucide="map-pin"></i> <span data-i18n="yourBoardingStop">Boarding Stop</span></label>
                     <select id="routeTableBoardingSelect" class="form-control" onchange="passenger.onRouteChangeStopChanged()">
@@ -518,12 +518,12 @@
           <!-- PANEL 3: Track by Bus Number -->
           <div id="panelBusNumber" class="search-card passenger-panel" style="display: none; margin-bottom: 1.5rem;">
             <h3 style="grid-column: 1 / -1; margin-bottom: 0.5rem; color: #0f172a; font-size: 1rem; font-weight: 700;" data-i18n="trackByBusNumber">Track by Bus Number</h3>
-            <div class="search-field" style="grid-column: span 2;">
+            <div class="search-field bus-search-field">
               <label for="passengerBusSearch"><i data-lucide="search"></i> <span data-i18n="findBusLabel">Find Bus #</span></label>
               <input type="text" id="passengerBusSearch" class="form-control" placeholder="e.g. 1, 101, 102, 202" data-i18n-placeholder="findBusPlaceholder" oninput="passenger.onSearchInput(this.value)">
             </div>
 
-            <button class="btn btn-primary btn-search" style="grid-column: span 1; height: 44px;" onclick="passenger.trackSelectedBus('byBusNumber')">
+            <button class="btn btn-primary btn-search bus-search-btn" onclick="passenger.trackSelectedBus('byBusNumber')">
               <i data-lucide="navigation"></i> <span data-i18n="trackLive">Track Live</span>
             </button>
           </div>
@@ -560,7 +560,7 @@
     <!-- NEAREST STOP MAP PORTAL -->
     <!-- ======================================================== -->
     <section id="portalNearestStopMap" class="portal-view">
-      <div class="content-section" style="padding: 1.5rem; display: flex; flex-direction: column; height: 100%; min-height: 80vh;">
+      <div class="content-section nearest-stop-shell">
         <div class="section-header" style="margin-bottom: 1rem;">
           <div class="section-title-wrap" style="display: flex; align-items: center;">
             <button class="btn btn-outline" style="margin-right: 1rem; padding: 0.5rem;" onclick="app.navigate('passenger')">
@@ -574,7 +574,7 @@
         </div>
         
         <div class="glass-panel" style="flex: 1; display: flex; flex-direction: column; gap: 1rem; padding: 1rem;">
-          <div id="nearestStopMapContainer" style="width: 100%; height: 350px; border-radius: 12px; overflow: hidden; position: relative; z-index: 1;">
+          <div id="nearestStopMapContainer" class="nearest-stop-map-box">
             <!-- Map goes here -->
           </div>
           <div id="nearestStopInfoContainer" style="flex: 1; overflow-y: auto;">
@@ -715,7 +715,7 @@
             <!-- Upcoming Stops ETA Table Footer -->
             <div class="wimb-eta-table-card">
               <div class="card-mini-title"><i data-lucide="clock"></i> Upcoming Stop ETA Breakdown</div>
-              <div class="eta-table-responsive">
+              <div class="eta-table-responsive" tabindex="0" role="region" aria-label="Upcoming stop ETA breakdown">
                 <table class="eta-table" id="wimbEtaTable">
                   <thead>
                     <tr>
@@ -1056,7 +1056,7 @@
                   <select id="adminMapRouteFilter" class="form-control form-control-sm" onchange="admin.onMapFilterChange(this.value)">
                     <option value="all">All Routes</option>
                   </select>
-                  <select id="adminMapBusFilter" class="form-control form-control-sm" style="margin-left:8px;" onchange="admin.onMapBusFilterChange(this.value)">
+                  <select id="adminMapBusFilter" class="form-control form-control-sm" onchange="admin.onMapBusFilterChange(this.value)">
                     <option value="all">All Buses</option>
                   </select>
                 </div>
@@ -1085,7 +1085,7 @@
                   <input type="text" placeholder="Search bus # or Bus…" oninput="admin.filterBusTable(this.value)" class="form-control form-control-sm">
                 </div>
               </div>
-              <div class="table-responsive">
+              <div class="table-responsive" tabindex="0" role="region" aria-label="Bus fleet telemetry table">
                 <table class="admin-table" id="adminBusTable">
                   <thead>
                     <tr>
@@ -1447,7 +1447,7 @@
           Click on the map to trace the precise road path. The line will connect between your clicks. 
           Use this to shape the route exactly as it travels on real roads.
         </p>
-        <div id="drawRouteMap" style="width:100%; height:400px; border-radius:12px; border:2px solid #e2e8f0; overflow:hidden; margin-bottom: 12px;"></div>
+        <div id="drawRouteMap" class="draw-route-map-box"></div>
         
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
           <div id="drawRouteStatus" style="font-size: 0.8rem; font-weight: 600; color: #475569;">
@@ -1601,7 +1601,7 @@
         </div>
 
         <!-- 2-Column Trigger Condition Row -->
-        <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 0.75rem;">
+        <div class="modal-split-grid">
           <div class="form-group">
             <label for="alarmTriggerType" style="font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 5px; display: block;">Alert Me When</label>
             <select id="alarmTriggerType" class="form-control" onchange="proximityAlarm.updateTriggerUnitLabel()">
@@ -1736,7 +1736,7 @@
         <!-- Quick Preset Badges -->
         <div class="form-group mb-3">
           <label style="font-weight: 700; font-size: 0.85rem; color: #334155; margin-bottom: 6px; display: block;">Commute Preset</label>
-          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;" id="favPresetChips">
+          <div class="fav-preset-chips" id="favPresetChips">
             <button type="button" class="btn btn-xs btn-outline preset-chip active" onclick="passenger.selectFavoritePreset('🎓 College', '🎓 College Commute')">🎓 College</button>
             <button type="button" class="btn btn-xs btn-outline preset-chip" onclick="passenger.selectFavoritePreset('💼 Office', '💼 Office Commute')">💼 Office</button>
             <button type="button" class="btn btn-xs btn-outline preset-chip" onclick="passenger.selectFavoritePreset('🏠 Home', '🏠 Heading Home')">🏠 Home</button>
@@ -1759,7 +1759,7 @@
         </div>
 
         <!-- Boarding & Destination Stops Grid -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem;">
+        <div class="modal-two-col-grid">
           <div class="form-group">
             <label for="favModalStopSelect" style="font-weight: 700; font-size: 0.82rem; color: #334155; margin-bottom: 5px; display: block;"><i data-lucide="map-pin" style="width: 13px; height: 13px; color: #2563eb;"></i> Boarding Stop</label>
             <select id="favModalStopSelect" class="form-control" onchange="passenger.onFavModalStopChanged()">
