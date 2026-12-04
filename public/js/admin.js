@@ -357,9 +357,12 @@ class AdminController {
           <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a;">${route.name}</h3>
           <p style="font-size: 0.8rem; color: #64748b;">${route.stops.length} stops arranged in driving sequence. Reorder or add stops below.</p>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn btn-secondary btn-sm" onclick="admin.openDrawRouteModal('${route.id}')">
             <i data-lucide="pen-tool"></i> Draw Route on Map
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="admin.openImportStopsModal('${route.id}')">
+            <i data-lucide="copy-plus"></i> Copy from Route
           </button>
           <button class="btn btn-primary btn-sm" onclick="admin.openAddStopModal('${route.id}')">
             <i data-lucide="plus"></i> Add Stop to Route
@@ -660,14 +663,87 @@ class AdminController {
     this.populateRouteFormRoutes();
   }
 
+  normalizeStopName(name) {
+    return String(name || '').replace(/\s+/g, ' ').trim();
+  }
+
+  escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  generateUniqueStopId(route) {
+    const stops = Array.isArray(route.stops) ? route.stops : [];
+    const existingIds = new Set(stops.map(s => String(s.id || '')));
+    let n = stops.length + 1;
+    let candidate = `stop-${route.code}-${n}`;
+    while (existingIds.has(candidate)) {
+      n++;
+      candidate = `stop-${route.code}-${n}`;
+    }
+    return candidate;
+  }
+
+  getSavedStopsLibrary(currentRouteId) {
+    const byKey = new Map();
+    const routes = window.appState.routes || [];
+    routes.forEach((r) => {
+      (r.stops || []).forEach((st) => {
+        const cleanName = this.normalizeStopName(st.name);
+        if (!cleanName || typeof st.lat !== 'number' || typeof st.lng !== 'number') return;
+        const key = cleanName.toLowerCase();
+        if (!byKey.has(key)) {
+          byKey.set(key, {
+            key,
+            name: cleanName,
+            lat: st.lat,
+            lng: st.lng,
+            routeCodes: [],
+            routeIds: new Set(),
+            inCurrentRoute: false
+          });
+        }
+        const entry = byKey.get(key);
+        if (!entry.routeIds.has(r.id)) {
+          entry.routeIds.add(r.id);
+          entry.routeCodes.push(r.code);
+        }
+        if (r.id === currentRouteId) entry.inCurrentRoute = true;
+      });
+    });
+    return Array.from(byKey.values()).sort((a, b) => {
+      if (a.inCurrentRoute !== b.inCurrentRoute) return a.inCurrentRoute ? 1 : -1;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
   openAddStopModal(routeId) {
     document.getElementById('stopFormRouteId').value = routeId;
     document.getElementById('stopFormName').value = '';
     document.getElementById('stopFormLat').value = '';
     document.getElementById('stopFormLng').value = '';
-    document.getElementById('stopPickerCoords').textContent = 'No location selected — tap the map above';
+    const searchInput = document.getElementById('stopQuickSearchInput');
+    if (searchInput) searchInput.value = '';
+    const dupHint = document.getElementById('stopDuplicateHint');
+    if (dupHint) { dupHint.style.display = 'none'; dupHint.textContent = ''; }
+    const coordsEl = document.getElementById('stopPickerCoords');
+    if (coordsEl) {
+      coordsEl.textContent = 'Pick a saved stop above or tap the map';
+      coordsEl.style.color = '#64748b';
+    }
     document.getElementById('btnSaveStop').disabled = true;
+
+    this._selectedLibraryStopKey = null;
+    this._savedStopsLibrary = this.getSavedStopsLibrary(routeId);
+    this.renderSavedStopsQuickPick('');
+    this.renderMultiRouteCheckboxes(routeId, '');
+
     document.getElementById('addStopModal').classList.add('active');
+    if (window.lucide) lucide.createIcons();
 
     // Init the mini picker map centered on Tirunelveli after a tick
     setTimeout(() => {
@@ -677,100 +753,409 @@ class AdminController {
         this._stopPickerMarker = null;
       }
 
-      const pickerMap = L.map('stopPickerMap', { zoomControl: true }).setView([8.7139, 77.7285], 14);
+      const pickerMap = L.map('stopPickerMap', { zoomControl: true }).setView([8.7180, 77.7250], 13);
       const GEOAPIFY_KEY = '085e238ac9de46f4aca2977ed1a2c592';
       L.tileLayer(
         `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${GEOAPIFY_KEY}`,
-    { attribution: '© Geoapify | © OpenStreetMap contributors', maxZoom: 20 }
+        { attribution: '© Geoapify | © OpenStreetMap contributors', maxZoom: 20 }
       ).addTo(pickerMap);
 
-    // Draw existing stops of this route so admin can see context
-    const route = window.appState.getRouteById(routeId);
-    if (route && route.stops) {
-      route.stops.forEach((s) => {
-        L.circleMarker([s.lat, s.lng], {
-          radius: 7, color: route.color || '#2563EB',
-          fillColor: route.color || '#2563EB', fillOpacity: 0.9, weight: 2
-        }).bindTooltip(s.name, { permanent: false }).addTo(pickerMap);
+      // 1. Show clickable purple pins for saved stops from other routes (1-tap reuse)
+      (this._savedStopsLibrary || []).forEach((savedStop) => {
+        if (savedStop.inCurrentRoute) return;
+        const marker = L.circleMarker([savedStop.lat, savedStop.lng], {
+          radius: 7,
+          color: '#7c3aed',
+          fillColor: '#8b5cf6',
+          fillOpacity: 0.78,
+          weight: 2
+        }).bindTooltip(`📌 Reuse: ${savedStop.name}`, { permanent: false }).addTo(pickerMap);
+        marker.on('click', (ev) => {
+          if (ev.originalEvent) L.DomEvent.stopPropagation(ev.originalEvent);
+          this.selectLibraryStop(savedStop.name, savedStop.lat, savedStop.lng);
+        });
       });
-    }
 
-    // Click on map → drop a draggable pin and capture lat/lng
-    pickerMap.on('click', (e) => {
-      const { lat, lng } = e.latlng;
-
-      if (this._stopPickerMarker) {
-        this._stopPickerMarker.setLatLng([lat, lng]);
-      } else {
-        this._stopPickerMarker = L.marker([lat, lng], { draggable: true })
-          .addTo(pickerMap)
-          .bindPopup('📍 Stop Location<br><small>Drag to adjust</small>', { autoClose: false })
-          .openPopup();
-
-        this._stopPickerMarker.on('dragend', (ev) => {
-          const pos = ev.target.getLatLng();
-          this._setPickedLocation(pos.lat, pos.lng);
+      // 2. Draw existing stops of this route so admin sees context
+      const route = window.appState.getRouteById(routeId);
+      if (route && route.stops) {
+        route.stops.forEach((st) => {
+          L.circleMarker([st.lat, st.lng], {
+            radius: 7, color: route.color || '#2563EB',
+            fillColor: route.color || '#2563EB', fillOpacity: 0.95, weight: 2
+          }).bindTooltip(`On route: ${st.name}`, { permanent: false }).addTo(pickerMap);
         });
       }
 
-      this._setPickedLocation(lat, lng);
-    });
+      // 3. Click on empty map → drop a draggable pin for a brand-new location
+      pickerMap.on('click', (e) => {
+        const { lat, lng } = e.latlng;
+        this._selectedLibraryStopKey = null;
+        this.placePickerMarker(lat, lng, false);
+        this._setPickedLocation(lat, lng, false);
+      });
 
-    this._stopPickerMap = pickerMap;
-  }, 120);
-}
-
-_setPickedLocation(lat, lng) {
-  document.getElementById('stopFormLat').value = lat.toFixed(6);
-  document.getElementById('stopFormLng').value = lng.toFixed(6);
-  document.getElementById('stopPickerCoords').textContent =
-    `📌 Lat: ${lat.toFixed(5)},  Lng: ${lng.toFixed(5)}  ✅ Location pinned`;
-  document.getElementById('stopPickerCoords').style.color = '#059669';
-  document.getElementById('btnSaveStop').disabled = false;
-  if (window.lucide) lucide.createIcons();
-}
-
-closeAddStopModal() {
-  document.getElementById('addStopModal').classList.remove('active');
-  if (this._stopPickerMap) {
-    this._stopPickerMap.remove();
-    this._stopPickerMap = null;
-    this._stopPickerMarker = null;
+      this._stopPickerMap = pickerMap;
+    }, 120);
   }
-}
+
+  placePickerMarker(lat, lng, centerMap) {
+    if (!this._stopPickerMap) return;
+    if (this._stopPickerMarker) {
+      this._stopPickerMarker.setLatLng([lat, lng]);
+    } else {
+      const pinIcon = L.divIcon({
+        className: 'admin-stop-pin-icon',
+        html: '<div style="width:22px;height:22px;border-radius:50%;background:#16a34a;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      this._stopPickerMarker = L.marker([lat, lng], { draggable: true, icon: pinIcon })
+        .addTo(this._stopPickerMap)
+        .bindPopup('📍 Stop Location<br><small>Drag to adjust</small>', { autoClose: false });
+      this._stopPickerMarker.on('dragend', (ev) => {
+        const pos = ev.target.getLatLng();
+        this._setPickedLocation(pos.lat, pos.lng, false);
+      });
+    }
+    if (centerMap) {
+      this._stopPickerMap.setView([lat, lng], Math.max(this._stopPickerMap.getZoom(), 15));
+    }
+  }
+
+  renderSavedStopsQuickPick(query) {
+    const section = document.getElementById('stopLibrarySection');
+    const list = document.getElementById('stopQuickPickList');
+    const countEl = document.getElementById('stopLibraryCount');
+    if (!section || !list) return;
+
+    const allStops = this._savedStopsLibrary || [];
+    if (allStops.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    section.style.display = 'block';
+
+    const q = this.normalizeStopName(query).toLowerCase();
+    const filtered = q ? allStops.filter(st => st.name.toLowerCase().includes(q)) : allStops;
+    this._filteredSavedStops = filtered;
+
+    if (countEl) {
+      countEl.textContent = `${filtered.length} saved`;
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div style="padding:0.5rem; font-size:0.78rem; color:#64748b; text-align:center;">No saved stop matching "${this.escapeHtml(query)}" — enter name & tap map below.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((st, idx) => {
+      const isSelected = this._selectedLibraryStopKey === st.key;
+      const routeBadges = st.routeCodes.slice(0, 4).map(c => `<span class="stop-route-chip">${this.escapeHtml(c)}</span>`).join('');
+      const extra = st.routeCodes.length > 4 ? `<span class="stop-route-chip">+${st.routeCodes.length - 4}</span>` : '';
+      const onRouteBadge = st.inCurrentRoute ? `<span class="stop-route-chip on-route">On route</span>` : '';
+      return `
+        <button type="button" class="stop-library-item ${isSelected ? 'selected' : ''}" data-stop-idx="${idx}" onclick="admin.pickLibraryStopByIndex(this.dataset.stopIdx)">
+          <div>
+            <div style="font-size:0.82rem; font-weight:700; color:#0f172a;">${this.escapeHtml(st.name)}</div>
+            <div style="font-size:0.7rem; color:#64748b;">${st.lat.toFixed(4)}, ${st.lng.toFixed(4)}</div>
+          </div>
+          <div class="stop-library-routes">${onRouteBadge}${routeBadges}${extra}</div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  filterSavedStops(query) {
+    this.renderSavedStopsQuickPick(query);
+  }
+
+  pickLibraryStopByIndex(idx) {
+    const item = (this._filteredSavedStops || [])[Number(idx)];
+    if (!item) return;
+    this.selectLibraryStop(item.name, item.lat, item.lng);
+  }
+
+  selectLibraryStop(name, lat, lng) {
+    const cleanName = this.normalizeStopName(name);
+    this._selectedLibraryStopKey = cleanName.toLowerCase();
+    document.getElementById('stopFormName').value = cleanName;
+    this.placePickerMarker(lat, lng, true);
+    this._setPickedLocation(lat, lng, true);
+    this.onStopNameChanged();
+    const q = (document.getElementById('stopQuickSearchInput') || {}).value || '';
+    this.renderSavedStopsQuickPick(q);
+  }
+
+  onStopNameChanged() {
+    const routeId = document.getElementById('stopFormRouteId').value;
+    const cleanName = this.normalizeStopName(document.getElementById('stopFormName').value);
+    const lowerName = cleanName.toLowerCase();
+    const currentRoute = window.appState.getRouteById(routeId);
+    const dupHint = document.getElementById('stopDuplicateHint');
+    if (dupHint && currentRoute) {
+      const exists = lowerName && (currentRoute.stops || []).some(st => this.normalizeStopName(st.name).toLowerCase() === lowerName);
+      dupHint.style.display = exists ? 'block' : 'none';
+      dupHint.textContent = exists ? '⚠️ This stop name is already in the selected route.' : '';
+    }
+    const checkedIds = new Set(
+      Array.from(document.querySelectorAll('.multi-route-checkbox:checked')).map(cb => cb.value)
+    );
+    this.renderMultiRouteCheckboxes(routeId, cleanName, checkedIds);
+  }
+
+  renderMultiRouteCheckboxes(currentRouteId, stopName, preserveCheckedIds) {
+    const section = document.getElementById('stopMultiRouteSection');
+    const box = document.getElementById('stopMultiRouteCheckboxes');
+    if (!section || !box) return;
+
+    const otherRoutes = (window.appState.routes || []).filter(r => r.id !== currentRouteId);
+    if (otherRoutes.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    section.style.display = 'block';
+    const lowerName = this.normalizeStopName(stopName).toLowerCase();
+
+    box.innerHTML = otherRoutes.map((r) => {
+      const checked = preserveCheckedIds && preserveCheckedIds.has(r.id) ? 'checked' : '';
+      const alreadyHas = lowerName && (r.stops || []).some(st => this.normalizeStopName(st.name).toLowerCase() === lowerName);
+      return `
+        <label class="multi-route-check-row">
+          <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <input type="checkbox" class="multi-route-checkbox" value="${this.escapeHtml(r.id)}" ${checked} onchange="admin.updateSaveStopButtonText()" style="width:15px; height:15px; accent-color:#2563eb; flex-shrink:0;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${this.escapeHtml(r.color || '#2563eb')}; flex-shrink:0;"></span>
+            <strong style="color:#1e293b; flex-shrink:0;">${this.escapeHtml(r.code)}</strong>
+            <span style="color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${this.escapeHtml(r.name)}</span>
+          </span>
+          ${alreadyHas ? '<span class="stop-route-chip on-route">Already added</span>' : ''}
+        </label>
+      `;
+    }).join('');
+    this.updateSaveStopButtonText();
+  }
+
+  toggleAllMultiRoutes(checkAll) {
+    document.querySelectorAll('.multi-route-checkbox').forEach((cb) => {
+      cb.checked = Boolean(checkAll);
+    });
+    this.updateSaveStopButtonText();
+  }
+
+  updateSaveStopButtonText() {
+    const btnText = document.getElementById('btnSaveStopText');
+    if (!btnText) return;
+    const extraCount = document.querySelectorAll('.multi-route-checkbox:checked').length;
+    btnText.textContent = extraCount > 0
+      ? `Add Stop to ${extraCount + 1} Routes`
+      : 'Add Stop to Sequence';
+  }
+
+  _setPickedLocation(lat, lng, isReused) {
+    document.getElementById('stopFormLat').value = lat.toFixed(6);
+    document.getElementById('stopFormLng').value = lng.toFixed(6);
+    const coordsEl = document.getElementById('stopPickerCoords');
+    coordsEl.textContent = isReused
+      ? `📌 Lat: ${lat.toFixed(5)},  Lng: ${lng.toFixed(5)}  ✅ Saved stop selected`
+      : `📌 Lat: ${lat.toFixed(5)},  Lng: ${lng.toFixed(5)}  ✅ Location pinned`;
+    coordsEl.style.color = '#059669';
+    document.getElementById('btnSaveStop').disabled = false;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  closeAddStopModal() {
+    document.getElementById('addStopModal').classList.remove('active');
+    if (this._stopPickerMap) {
+      this._stopPickerMap.remove();
+      this._stopPickerMap = null;
+      this._stopPickerMarker = null;
+    }
+  }
 
   async saveStopToRoute(event) {
-  event.preventDefault();
-  const routeId = document.getElementById('stopFormRouteId').value;
-  const name = document.getElementById('stopFormName').value.trim();
-  const lat = parseFloat(document.getElementById('stopFormLat').value);
-  const lng = parseFloat(document.getElementById('stopFormLng').value);
+    event.preventDefault();
+    const routeId = document.getElementById('stopFormRouteId').value;
+    const name = this.normalizeStopName(document.getElementById('stopFormName').value);
+    const lat = parseFloat(document.getElementById('stopFormLat').value);
+    const lng = parseFloat(document.getElementById('stopFormLng').value);
 
-  if (!lat || !lng) {
-    window.app.showToast('Please click on the map to pick a location first.', 'error');
-    return;
+    if (!name || isNaN(lat) || isNaN(lng)) {
+      window.app.showToast('Please enter a stop name and pick a location on the map.', 'error');
+      return;
+    }
+
+    const extraRouteIds = Array.from(document.querySelectorAll('.multi-route-checkbox:checked')).map(cb => cb.value);
+    const targetRouteIds = Array.from(new Set([routeId, ...extraRouteIds].filter(Boolean)));
+
+    let savedCount = 0;
+    let primaryRouteName = '';
+    for (const targetId of targetRouteIds) {
+      const route = window.appState.getRouteById(targetId);
+      if (!route) continue;
+      if (!Array.isArray(route.stops)) route.stops = [];
+      const newStop = {
+        id: this.generateUniqueStopId(route),
+        name,
+        lat,
+        lng,
+        sequence: route.stops.length + 1
+      };
+      route.stops.push(newStop);
+      if (route.stops[0] && route.description) {
+        route.stops[0]._routeDescription = route.description;
+      }
+      await window.appState.saveRoute(route);
+      savedCount++;
+      if (targetId === routeId) primaryRouteName = route.name;
+    }
+
+    this.closeAddStopModal();
+    if (this._selectedStopRouteId === routeId) this.selectRouteForStops(routeId);
+    if (this.selectedRouteTab === routeId) this.renderRoutePlanner();
+    window.app.showToast(
+      savedCount > 1
+        ? `Stop "${name}" added to ${savedCount} routes!`
+        : `Stop "${name}" added to ${primaryRouteName || 'route'}!`,
+      'success'
+    );
   }
 
-  const route = window.appState.getRouteById(routeId);
-  if (!route) return;
+  openImportStopsModal(targetRouteId) {
+    const targetRoute = window.appState.getRouteById(targetRouteId);
+    if (!targetRoute) return;
 
-  const stopId = `stop-${route.code}-${(route.stops || []).length + 1}`;
-  const newStop = {
-    id: stopId,
-    name,
-    lat,
-    lng,
-    sequence: (route.stops || []).length + 1
-  };
+    const sourceRoutes = (window.appState.routes || []).filter(r => r.id !== targetRouteId && Array.isArray(r.stops) && r.stops.length > 0);
+    if (sourceRoutes.length === 0) {
+      window.app.showToast('No other routes have stops to copy yet.', 'info');
+      return;
+    }
 
-  route.stops.push(newStop);
-  if (route.stops[0] && route.description) {
-    route.stops[0]._routeDescription = route.description;
+    document.getElementById('importTargetRouteId').value = targetRouteId;
+    const summaryEl = document.getElementById('importTargetRouteSummary');
+    if (summaryEl) {
+      summaryEl.innerHTML = `Adding stops into: <strong>${this.escapeHtml(targetRoute.code)} — ${this.escapeHtml(targetRoute.name)}</strong>`;
+    }
+
+    const select = document.getElementById('importSourceRouteSelect');
+    select.innerHTML = sourceRoutes.map(r => `
+      <option value="${this.escapeHtml(r.id)}">${this.escapeHtml(r.code)} — ${this.escapeHtml(r.name)} (${r.stops.length} stops)</option>
+    `).join('');
+
+    // Smart default: if target is Return route (e.g. 1R), pre-select base route (1) and Reverse order
+    const targetCode = String(targetRoute.code || '');
+    let preselectedReverse = false;
+    if (/r$/i.test(targetCode)) {
+      const baseCode = targetCode.replace(/r$/i, '').toLowerCase();
+      const baseMatch = sourceRoutes.find(r => String(r.code || '').toLowerCase() === baseCode);
+      if (baseMatch) {
+        select.value = baseMatch.id;
+        preselectedReverse = true;
+      }
+    }
+    const revEl = document.getElementById('importStopsReverse');
+    if (revEl) revEl.checked = preselectedReverse;
+
+    this.renderImportStopsPreview();
+    document.getElementById('importStopsModal').classList.add('active');
+    if (window.lucide) lucide.createIcons();
   }
-  await window.appState.saveRoute(route);
-  this.closeAddStopModal();
-  window.app.showToast(`Stop "${name}" added to ${route.name}!`, 'success');
-}
+
+  closeImportStopsModal() {
+    const modal = document.getElementById('importStopsModal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  renderImportStopsPreview() {
+    const targetRouteId = document.getElementById('importTargetRouteId').value;
+    const sourceRouteId = document.getElementById('importSourceRouteSelect').value;
+    const reverse = Boolean((document.getElementById('importStopsReverse') || {}).checked);
+    const listEl = document.getElementById('importStopsList');
+    if (!listEl) return;
+
+    const targetRoute = window.appState.getRouteById(targetRouteId);
+    const sourceRoute = window.appState.getRouteById(sourceRouteId);
+    if (!targetRoute || !sourceRoute) return;
+
+    const existingKeys = new Set((targetRoute.stops || []).map(st => this.normalizeStopName(st.name).toLowerCase()));
+    const ordered = reverse ? [...(sourceRoute.stops || [])].reverse() : [...(sourceRoute.stops || [])];
+    this._importCandidateStops = ordered;
+
+    listEl.innerHTML = ordered.map((st, idx) => {
+      const cleanName = this.normalizeStopName(st.name);
+      const alreadyOnTarget = existingKeys.has(cleanName.toLowerCase());
+      const checked = alreadyOnTarget ? '' : 'checked';
+      return `
+        <label class="import-stop-row">
+          <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <input type="checkbox" class="import-stop-checkbox" value="${idx}" data-exists="${alreadyOnTarget ? '1' : '0'}" ${checked} onchange="admin.updateImportButtonText()" style="width:15px; height:15px; accent-color:#2563eb; flex-shrink:0;">
+            <span class="stop-seq-num" style="width:22px; height:22px; font-size:0.72rem;">${idx + 1}</span>
+            <span style="min-width:0;">
+              <span style="display:block; font-size:0.84rem; font-weight:700; color:#0f172a;">${this.escapeHtml(cleanName)}</span>
+              <span style="display:block; font-size:0.7rem; color:#64748b;">${Number(st.lat).toFixed(4)}, ${Number(st.lng).toFixed(4)}</span>
+            </span>
+          </span>
+          ${alreadyOnTarget ? '<span class="stop-route-chip on-route">On route</span>' : '<span class="stop-route-chip" style="background:#dcfce7;color:#166534;">New</span>'}
+        </label>
+      `;
+    }).join('');
+
+    this.updateImportButtonText();
+  }
+
+  selectImportStops(mode) {
+    document.querySelectorAll('.import-stop-checkbox').forEach((cb) => {
+      if (mode === 'all') cb.checked = true;
+      else if (mode === 'none') cb.checked = false;
+      else if (mode === 'new') cb.checked = cb.getAttribute('data-exists') !== '1';
+    });
+    this.updateImportButtonText();
+  }
+
+  updateImportButtonText() {
+    const btn = document.getElementById('btnConfirmImportStops');
+    const txt = document.getElementById('btnConfirmImportStopsText');
+    const count = document.querySelectorAll('.import-stop-checkbox:checked').length;
+    if (btn) btn.disabled = count === 0;
+    if (txt) txt.textContent = count > 0 ? `Import ${count} Selected Stop${count > 1 ? 's' : ''}` : 'Select Stops to Import';
+  }
+
+  async confirmImportStops(event) {
+    event.preventDefault();
+    const targetRouteId = document.getElementById('importTargetRouteId').value;
+    const targetRoute = window.appState.getRouteById(targetRouteId);
+    if (!targetRoute) return;
+
+    const candidates = this._importCandidateStops || [];
+    const selectedIndices = Array.from(document.querySelectorAll('.import-stop-checkbox:checked')).map(cb => Number(cb.value));
+    if (selectedIndices.length === 0) {
+      window.app.showToast('Please select at least one stop to import.', 'warning');
+      return;
+    }
+
+    if (!Array.isArray(targetRoute.stops)) targetRoute.stops = [];
+    let addedCount = 0;
+    selectedIndices.forEach((idx) => {
+      const srcStop = candidates[idx];
+      if (!srcStop) return;
+      targetRoute.stops.push({
+        id: this.generateUniqueStopId(targetRoute),
+        name: this.normalizeStopName(srcStop.name),
+        lat: Number(srcStop.lat),
+        lng: Number(srcStop.lng),
+        sequence: targetRoute.stops.length + 1
+      });
+      addedCount++;
+    });
+
+    if (targetRoute.stops[0] && targetRoute.description) {
+      targetRoute.stops[0]._routeDescription = targetRoute.description;
+    }
+    await window.appState.saveRoute(targetRoute);
+    this.closeImportStopsModal();
+    if (this._selectedStopRouteId === targetRouteId) this.selectRouteForStops(targetRouteId);
+    if (this.selectedRouteTab === targetRouteId) this.renderRoutePlanner();
+    window.app.showToast(`Imported ${addedCount} stop${addedCount > 1 ? 's' : ''} to ${targetRoute.name}!`, 'success');
+  }
 
 /**
  * Renders clickable route cards in the Manage Routes section
@@ -1452,6 +1837,7 @@ selectRouteForStops(routeId) {
   const card = document.getElementById('adminStopListCard');
   const title = document.getElementById('adminStopListTitle');
   const addBtn = document.getElementById('adminAddStopBtn');
+  const importBtn = document.getElementById('adminImportStopsBtn');
   const drawBtn = document.getElementById('adminDrawRouteBtn');
   const faresBtn = document.getElementById('adminManageFaresBtn');
   const list = document.getElementById('adminInlineStopList');
@@ -1468,6 +1854,7 @@ selectRouteForStops(routeId) {
       `;
   }
   if (addBtn) addBtn.setAttribute('onclick', `admin.openAddStopModal('${routeId}')`);
+  if (importBtn) importBtn.setAttribute('onclick', `admin.openImportStopsModal('${routeId}')`);
   if (drawBtn) drawBtn.setAttribute('onclick', `admin.openDrawRouteModal('${routeId}')`);
   if (faresBtn) faresBtn.setAttribute('onclick', `admin.openTicketPriceModal('${routeId}')`);
 

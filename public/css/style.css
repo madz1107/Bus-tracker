@@ -5665,6 +5665,136 @@ body.female-mode .passenger-mode-tab.active {
 }
 
 /* ======================================================== */
+/* ADMIN REUSABLE STOPS & BULK ROUTE IMPORT                 */
+/* ======================================================== */
+.stop-library-box {
+  background: #f8fafc;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 0.7rem;
+}
+
+.stop-library-list {
+  max-height: 132px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.stop-library-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--font-sans);
+}
+
+.stop-library-item:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.stop-library-item.selected {
+  border-color: var(--primary);
+  background: #dbeafe;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.stop-library-routes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.stop-route-chip {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.stop-route-chip.on-route {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.multi-route-checklist {
+  max-height: 125px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.multi-route-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  cursor: pointer;
+  font-size: 0.82rem;
+  margin-bottom: 0;
+}
+
+.multi-route-check-row:hover {
+  border-color: #93c5fd;
+  background: #f0f9ff;
+}
+
+.import-stops-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: #f8fafc;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 0.55rem;
+}
+
+.import-stop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.48rem 0.65rem;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-bottom: 0;
+}
+
+.import-stop-row:hover {
+  border-color: #93c5fd;
+  background: #f0f9ff;
+}
+
+/* ======================================================== */
 /* PWA Web App & Install Components                         */
 /* ======================================================== */
 .pwa-install-btn {

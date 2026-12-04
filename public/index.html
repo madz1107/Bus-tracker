@@ -1158,12 +1158,15 @@
             <div class="admin-card" id="adminStopListCard" style="display:none;">
               <div class="admin-card-header">
                 <div class="admin-section-title" id="adminStopListTitle"><i data-lucide="map-pin"></i> Stops</div>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <button class="btn btn-secondary btn-sm" id="adminDrawRouteBtn" onclick="admin.openDrawRouteModal()">
                     <i data-lucide="pen-tool"></i> Draw Route on Map
                   </button>
                   <button class="btn btn-secondary btn-sm" id="adminManageFaresBtn" onclick="">
                     <i data-lucide="ticket"></i> Manage Fares
+                  </button>
+                  <button class="btn btn-outline btn-sm" id="adminImportStopsBtn" onclick="">
+                    <i data-lucide="copy-plus"></i> Copy from Route
                   </button>
                   <button class="btn btn-primary btn-sm" id="adminAddStopBtn" onclick="">
                     <i data-lucide="plus"></i> Add Stop to Route
@@ -1330,40 +1333,104 @@
     </div>
   </div>
 
-  <!-- Add Stop to Route Modal -->
+  <!-- Add Stop to Route Modal (with Saved Stops Quick-Pick & Multi-Route Push) -->
   <div class="modal-overlay" id="addStopModal">
-    <div class="modal-card" style="max-width: 520px;">
+    <div class="modal-card" style="max-width: 560px;">
       <div class="modal-header">
         <div class="modal-title"><i data-lucide="map-pin"></i> Add Stop to Route</div>
-        <button class="modal-close-btn" onclick="admin.closeAddStopModal()"><i data-lucide="x"></i></button>
+        <button type="button" class="modal-close-btn" onclick="admin.closeAddStopModal()" aria-label="Close"><i data-lucide="x"></i></button>
       </div>
-      <div class="modal-body">
-        <form id="stopForm" onsubmit="admin.saveStopToRoute(event)">
+      <form id="stopForm" onsubmit="admin.saveStopToRoute(event)" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; overflow: hidden;">
+        <div class="modal-body">
           <input type="hidden" id="stopFormRouteId">
           <input type="hidden" id="stopFormLat">
           <input type="hidden" id="stopFormLng">
 
+          <!-- Quick Pick Existing Stop -->
+          <div class="form-group mb-3 stop-library-box" id="stopLibrarySection">
+            <label for="stopQuickSearchInput" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <span><i data-lucide="bookmark-check" style="width:14px;height:14px;"></i> Reuse Saved Stop (1-Click)</span>
+              <span id="stopLibraryCount" style="font-size:0.72rem; font-weight:600; color:#64748b;"></span>
+            </label>
+            <input type="text" id="stopQuickSearchInput" class="form-control form-control-sm" oninput="admin.filterSavedStops(this.value)" placeholder="Search saved stops (e.g. Junction, Vannarpettai)…">
+            <div id="stopQuickPickList" class="stop-library-list"></div>
+          </div>
+
           <div class="form-group mb-3">
             <label for="stopFormName">Bus Stop Name</label>
-            <input type="text" id="stopFormName" class="form-control" required placeholder="e.g. Palayamkottai Bus Stand">
+            <input type="text" id="stopFormName" class="form-control" required oninput="admin.onStopNameChanged()" placeholder="e.g. Palayamkottai Bus Stand">
+            <div id="stopDuplicateHint" style="display:none; font-size:0.75rem; color:#b45309; margin-top:4px; font-weight:600;"></div>
           </div>
 
           <!-- Map Picker -->
           <div class="mb-3">
             <label style="font-size:0.82rem; font-weight:700; color:#475569; display:block; margin-bottom:6px;">
-              📍 Click on the map to pin the stop location
+              📍 Tap map for new location or tap a purple pin to reuse
             </label>
-            <div id="stopPickerMap" style="width:100%; height:260px; border-radius:12px; border:2px solid #e2e8f0; overflow:hidden;"></div>
+            <div id="stopPickerMap" style="width:100%; height:220px; border-radius:12px; border:2px solid #e2e8f0; overflow:hidden;"></div>
             <div id="stopPickerCoords" style="margin-top:6px; font-size:0.78rem; color:#64748b; text-align:center; min-height:18px;">
-              No location selected — tap the map above
+              Pick a saved stop above or tap the map
             </div>
           </div>
 
+          <!-- Also add to other routes -->
+          <div class="form-group mb-1" id="stopMultiRouteSection">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <span style="font-size:0.82rem; font-weight:700; color:#334155;">Also add to other routes (optional)</span>
+              <span style="display:inline-flex; gap:6px;">
+                <button type="button" class="btn btn-xs btn-outline" onclick="admin.toggleAllMultiRoutes(true)">Select All</button>
+                <button type="button" class="btn btn-xs btn-outline" onclick="admin.toggleAllMultiRoutes(false)">Clear</button>
+              </span>
+            </div>
+            <div id="stopMultiRouteCheckboxes" class="multi-route-checklist"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
           <button type="submit" class="btn btn-primary btn-block" id="btnSaveStop" disabled>
-            <i data-lucide="plus-circle"></i> Add Stop to Sequence
+            <i data-lucide="plus-circle"></i> <span id="btnSaveStopText">Add Stop to Sequence</span>
           </button>
-        </form>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Copy Stops from Another Route Modal -->
+  <div class="modal-overlay" id="importStopsModal">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-title"><i data-lucide="copy-plus"></i> Copy Stops from Another Route</div>
+        <button type="button" class="modal-close-btn" onclick="admin.closeImportStopsModal()" aria-label="Close"><i data-lucide="x"></i></button>
       </div>
+      <form id="importStopsForm" onsubmit="admin.confirmImportStops(event)" style="display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0; overflow: hidden;">
+        <div class="modal-body">
+          <input type="hidden" id="importTargetRouteId">
+          <div id="importTargetRouteSummary" style="font-size:0.84rem; color:#475569; margin-bottom:10px;"></div>
+
+          <div class="form-group mb-3">
+            <label for="importSourceRouteSelect">Copy Stops From Route</label>
+            <select id="importSourceRouteSelect" class="form-control" onchange="admin.renderImportStopsPreview()"></select>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; color:#334155; cursor:pointer; margin:0;">
+              <input type="checkbox" id="importStopsReverse" onchange="admin.renderImportStopsPreview()" style="width:15px; height:15px; accent-color:#2563eb;">
+              Reverse stop order
+            </label>
+            <span style="display:inline-flex; gap:6px;">
+              <button type="button" class="btn btn-xs btn-outline" onclick="admin.selectImportStops('new')">New Only</button>
+              <button type="button" class="btn btn-xs btn-outline" onclick="admin.selectImportStops('all')">Select All</button>
+              <button type="button" class="btn btn-xs btn-outline" onclick="admin.selectImportStops('none')">Clear</button>
+            </span>
+          </div>
+
+          <div id="importStopsList" class="import-stops-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary btn-block" id="btnConfirmImportStops">
+            <i data-lucide="download"></i> <span id="btnConfirmImportStopsText">Import Selected Stops</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
