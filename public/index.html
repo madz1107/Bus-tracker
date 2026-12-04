@@ -18,41 +18,142 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/css/style.css">
 
-  <!-- Instant Flavor Preloader Script: Guarantees ONLY the dedicated flavor portal shows with ZERO flashing -->
+  <!-- Instant Portal & Flavor Preloader: Routes /, /passenger, /bus, /admin to dedicated login pages with ZERO flicker -->
   <script>
     (function() {
-      var flavor = null;
-      try {
-        if (window.AndroidGpsService && typeof window.AndroidGpsService.getFlavor === 'function') {
-          flavor = window.AndroidGpsService.getFlavor();
+      window.__NELLAI_PORTAL_META__ = {
+        passenger: {
+          role: 'passenger',
+          badge: 'Passenger Portal',
+          icon: 'user',
+          heading: 'Passenger Live Tracking',
+          subheading: 'Sign in or use Instant Login to track live buses & ETAs.',
+          emailLabel: 'Email / Login ID',
+          emailPlaceholder: 'Enter your email or ID…',
+          submitText: 'Sign In to Portal',
+          installText: 'Install Nellai72 App',
+          pageTitle: 'Nellai72 | Passenger Login',
+          appTitle: 'Nellai72',
+          themeColor: '#2563eb',
+          manifest: '/manifest-passenger.json'
+        },
+        Bus: {
+          role: 'Bus',
+          badge: 'Bus Crew Portal',
+          icon: 'bus',
+          heading: 'Bus Driver & Crew Login',
+          subheading: 'Enter your assigned Bus ID and password to broadcast live GPS.',
+          emailLabel: 'Bus ID / Driver Email',
+          emailPlaceholder: 'Enter Bus ID or email…',
+          submitText: 'Sign In to Bus Portal',
+          installText: 'Install Nellai72 Bus App',
+          pageTitle: 'Nellai72 | Bus Crew Login',
+          appTitle: 'Nellai72 Bus',
+          themeColor: '#16a34a',
+          manifest: '/manifest-bus.json'
+        },
+        admin: {
+          role: 'admin',
+          badge: 'Fleet Admin Portal',
+          icon: 'shield',
+          heading: 'Fleet Admin Login',
+          subheading: 'Authorized control center to manage fleet, routes & live buses.',
+          emailLabel: 'Admin Email / ID',
+          emailPlaceholder: 'Enter admin email or ID…',
+          submitText: 'Sign In to Admin Portal',
+          installText: 'Install Nellai72 Admin App',
+          pageTitle: 'Nellai72 | Admin Login',
+          appTitle: 'Nellai72 Admin',
+          themeColor: '#4f46e5',
+          manifest: '/manifest-admin.json'
         }
-      } catch (e) {}
-      if (!flavor) {
+      };
+
+      window.resolveNellaiPortal = function() {
+        var flavor = null;
+        var hasAndroid = false;
         try {
-          flavor = localStorage.getItem('citybus_app_flavor');
+          if (window.AndroidGpsService && typeof window.AndroidGpsService.getFlavor === 'function') {
+            hasAndroid = true;
+            flavor = window.AndroidGpsService.getFlavor();
+          }
         } catch (e) {}
-      }
-      if (flavor && flavor !== 'all') {
-        window.APP_FLAVOR = flavor;
-        try { localStorage.setItem('citybus_app_flavor', flavor); } catch (e) {}
-        var style = document.createElement('style');
-        style.id = 'flavorPreloadStyle';
-        style.innerHTML = '.role-select-btn:not([data-role="' + flavor + '"]) { display: none !important; } .role-select-btn[data-role="' + flavor + '"] { display: inline-flex !important; }';
-        document.head.appendChild(style);
+        if (flavor === 'passenger' || flavor === 'Bus' || flavor === 'admin' || flavor === 'all') {
+          return flavor;
+        }
+        var path = (window.location.pathname || '/').toLowerCase();
+        if (/^\/(bus|driver)(\/|$)/.test(path)) return 'Bus';
+        if (/^\/admin(\/|$)/.test(path)) return 'admin';
+        if (/^\/passenger(\/|$)/.test(path)) return 'passenger';
+        if (hasAndroid) {
+          try {
+            var saved = localStorage.getItem('citybus_app_flavor');
+            if (saved && saved !== 'all') return saved;
+          } catch (e) {}
+        }
+        return 'passenger';
+      };
+
+      window.applyNellaiPortalDom = function(portal) {
+        var cfg = window.__NELLAI_PORTAL_META__ && window.__NELLAI_PORTAL_META__[portal];
+        if (!cfg) return;
+        document.documentElement.setAttribute('data-portal-lock', portal);
+        document.title = cfg.pageTitle;
+        var badge = document.getElementById('loginPortalBadge');
+        var badgeIcon = document.getElementById('loginPortalBadgeIcon');
+        var badgeText = document.getElementById('loginPortalBadgeText');
+        var heading = document.getElementById('loginPortalHeading');
+        var sub = document.getElementById('loginPortalSubheading');
+        var emailLbl = document.getElementById('fsLoginEmailLabelText');
+        var emailInput = document.getElementById('fsLoginEmail');
+        var submitText = document.getElementById('btnFsSubmitText');
+        var installText = document.getElementById('pwaLoginInstallTitle');
+        if (badge) badge.setAttribute('data-portal', portal);
+        if (badgeIcon) badgeIcon.setAttribute('data-lucide', cfg.icon);
+        if (badgeText) badgeText.textContent = cfg.badge;
+        if (heading) heading.textContent = cfg.heading;
+        if (sub) sub.textContent = cfg.subheading;
+        if (emailLbl) emailLbl.textContent = cfg.emailLabel;
+        if (emailInput) emailInput.setAttribute('placeholder', cfg.emailPlaceholder);
+        if (submitText) submitText.textContent = cfg.submitText;
+        if (installText) installText.textContent = cfg.installText;
+      };
+
+      var initialFlavor = window.resolveNellaiPortal();
+      if (initialFlavor && initialFlavor !== 'all') {
+        window.APP_FLAVOR = initialFlavor;
+        document.documentElement.setAttribute('data-portal-lock', initialFlavor);
+        var cfg = window.__NELLAI_PORTAL_META__[initialFlavor];
+        if (cfg) document.title = cfg.pageTitle;
       }
     })();
   </script>
 
   <!-- PWA & Mobile Web App Meta Tags -->
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" id="themeColorMeta" content="#2563eb">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Nellai72">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-title" id="appleAppTitleMeta" content="Nellai72">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="manifest" id="pwaManifestLink" href="/manifest.json">
+  <script>
+    (function() {
+      var f = window.APP_FLAVOR;
+      var cfg = window.__NELLAI_PORTAL_META__ && window.__NELLAI_PORTAL_META__[f];
+      if (!cfg) return;
+      var p = (window.location.pathname || '/').toLowerCase();
+      var manifestHref = (f === 'passenger' && !/^\/passenger(\/|$)/.test(p)) ? '/manifest.json' : cfg.manifest;
+      var mLink = document.getElementById('pwaManifestLink');
+      var aTitle = document.getElementById('appleAppTitleMeta');
+      var tColor = document.getElementById('themeColorMeta');
+      if (mLink) mLink.setAttribute('href', manifestHref);
+      if (aTitle) aTitle.setAttribute('content', cfg.appTitle);
+      if (tColor) tColor.setAttribute('content', cfg.themeColor);
+    })();
+  </script>
 </head>
 <body class="app-body">
 
@@ -74,9 +175,14 @@
         </div>
       </div>
 
+      <div id="loginPortalBadge" class="login-portal-badge" data-portal="passenger">
+        <i id="loginPortalBadgeIcon" data-lucide="user"></i>
+        <span id="loginPortalBadgeText">Passenger Portal</span>
+      </div>
+
       <div class="login-welcome-text">
-        <h2>Nellai72 City Bus Live Tracking</h2>
-        <p>Select your portal role, enter your credentials, and click Sign In.</p>
+        <h2 id="loginPortalHeading">Nellai72 City Bus Live Tracking</h2>
+        <p id="loginPortalSubheading">Select your portal role, enter your credentials, and click Sign In.</p>
       </div>
 
       <!-- Role Selector Tabs -->
@@ -98,7 +204,7 @@
       <!-- Login Form -->
       <form id="fullscreenLoginForm" onsubmit="app.handleFullscreenLogin(event)" autocomplete="off">
         <div class="form-group mb-3">
-          <label for="fsLoginEmail"><i data-lucide="mail"></i> Email / Login ID</label>
+          <label for="fsLoginEmail"><i data-lucide="mail"></i> <span id="fsLoginEmailLabelText">Email / Login ID</span></label>
           <input type="text" id="fsLoginEmail" class="form-control" required
                  autocomplete="new-password" placeholder="Enter email or ID…">
         </div>
@@ -108,7 +214,7 @@
                  autocomplete="new-password" placeholder="••••••••">
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="btnFsSubmit">
-          <i data-lucide="log-in"></i> Sign In to Portal
+          <i data-lucide="log-in"></i> <span id="btnFsSubmitText">Sign In to Portal</span>
         </button>
 
         <div id="passengerGuestAction" class="login-guest-action">
@@ -163,13 +269,18 @@
           <div class="pwa-install-icon-badge">
             <i data-lucide="smartphone"></i>
           </div>
-          <div style="font-weight: 700; font-size: 0.88rem; color: #0f172a;">Install Nellai72 App</div>
+          <div id="pwaLoginInstallTitle" style="font-weight: 700; font-size: 0.88rem; color: #0f172a;">Install Nellai72 App</div>
         </div>
         <button type="button" class="btn btn-xs btn-primary" style="pointer-events: none;">Install</button>
       </div>
 
     </div>
   </div>
+  <script>
+    if (window.APP_FLAVOR && typeof window.applyNellaiPortalDom === 'function') {
+      window.applyNellaiPortalDom(window.APP_FLAVOR);
+    }
+  </script>
 
   <!-- App Wrapper (Visible after Login) -->
   <div id="appMainWrapper" class="app-main-wrapper" style="display: none;">
@@ -177,7 +288,7 @@
   <!-- Top Navigation Header -->
   <header class="app-header" id="appHeader">
     <div class="header-left">
-      <div class="brand-logo" onclick="app.navigate('passenger')">
+      <div class="brand-logo" onclick="app.goHome()">
         <div class="logo-icon-wrap">
           <i data-lucide="bus" class="logo-icon"></i>
           <span class="live-beacon"></span>
@@ -1629,23 +1740,23 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics-compat.js"></script>
 
   <!-- Cloud Database Integration Module -->
-  <script src="js/cloud-db.js"></script>
+  <script src="/js/cloud-db.js"></script>
 
   <!-- Internationalization Module (English & தமிழ்) -->
-  <script src="js/i18n.js"></script>
+  <script src="/js/i18n.js"></script>
 
   <!-- App JS Modules -->
-  <script src="js/geo-engine.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/priority-engine.js"></script>
-  <script src="js/map-manager.js"></script>
-  <script src="js/proximity-alarm.js"></script>
-  <script src="js/passenger.js"></script>
-  <script src="js/where-is-my-bus.js"></script>
-  <script src="js/Bus.js"></script>
-  <script src="js/admin.js"></script>
-  <script src="js/pwa.js"></script>
-  <script src="js/app.js"></script>
+  <script src="/js/geo-engine.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/priority-engine.js"></script>
+  <script src="/js/map-manager.js"></script>
+  <script src="/js/proximity-alarm.js"></script>
+  <script src="/js/passenger.js"></script>
+  <script src="/js/where-is-my-bus.js"></script>
+  <script src="/js/Bus.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/pwa.js"></script>
+  <script src="/js/app.js"></script>
 
 </body>
 </html>

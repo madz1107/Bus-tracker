@@ -2692,6 +2692,61 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   font-size: clamp(1.32rem, 2.5dvh, 1.65rem);
 }
 
+html[data-portal-lock] .login-role-selector {
+  display: none !important;
+}
+
+html[data-portal-lock="Bus"] #passengerGuestAction,
+html[data-portal-lock="Bus"] #passengerAuthToggle,
+html[data-portal-lock="admin"] #passengerGuestAction,
+html[data-portal-lock="admin"] #passengerAuthToggle {
+  display: none !important;
+}
+
+.login-portal-badge {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0 auto clamp(0.4rem, 0.9dvh, 0.65rem) auto;
+  padding: 0.28rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+html[data-portal-lock] .login-portal-badge {
+  display: flex;
+}
+
+.login-portal-badge i,
+.login-portal-badge svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.login-portal-badge[data-portal="passenger"] {
+  background: var(--primary-light);
+  color: var(--primary-hover);
+  border: 1px solid var(--primary-border);
+}
+
+.login-portal-badge[data-portal="Bus"] {
+  background: var(--emerald-light);
+  color: #047857;
+  border: 1px solid var(--emerald-border);
+}
+
+.login-portal-badge[data-portal="admin"] {
+  background: var(--purple-light);
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
 .login-welcome-text {
   text-align: center;
 }

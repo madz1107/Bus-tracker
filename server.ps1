@@ -720,9 +720,10 @@ while ($Listener.IsListening) {
             continue
         }
 
-        # Static File Serving
+        # Static File Serving (with SPA portal routes for /passenger, /bus, /admin)
         $localPath = $rawUrl.Split('?')[0]
-        if ($localPath -eq "/" -or [string]::IsNullOrWhiteSpace($localPath)) {
+        $normalizedPath = $localPath.TrimEnd('/').ToLower()
+        if ($localPath -eq "/" -or [string]::IsNullOrWhiteSpace($localPath) -or $normalizedPath -in @("/passenger", "/bus", "/driver", "/admin")) {
             $localPath = "/index.html"
         }
         

@@ -293,12 +293,12 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(401).json({ success: false, error: 'Invalid email or password.' });
   }
 
-  if (expectedRole && matched.role !== expectedRole) {
-    const expectedName = expectedRole.charAt(0).toUpperCase() + expectedRole.slice(1).toLowerCase();
-    const actualName = matched.role.charAt(0).toUpperCase() + matched.role.slice(1).toLowerCase();
+  const normalizedRole = matched.role === 'conductor' ? 'Bus' : matched.role;
+  if (expectedRole && normalizedRole !== expectedRole) {
+    const actualName = normalizedRole.toUpperCase();
     return res.status(403).json({
       success: false,
-      error: `Access Denied: This account is a ${actualName} account. Please select the ${actualName} tab to sign in.`
+      error: `Access Denied: This is ${/^[AEIOU]/i.test(actualName) ? 'an' : 'a'} ${actualName} account. Please sign in on the dedicated ${actualName} link.`
     });
   }
 
@@ -308,7 +308,7 @@ app.post('/api/auth/login', async (req, res) => {
       id: matched.id,
       name: matched.name,
       email: matched.email,
-      role: matched.role,
+      role: normalizedRole,
       busId: matched.busId || matched.bus_id || null
     }
   });

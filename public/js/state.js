@@ -6,7 +6,7 @@ class StateManager {
     this.routes = [];
     this.buses = [];
     this.users = [];
-    this.currentUser = JSON.parse(localStorage.getItem('citybus_user') || 'null');
+    this.currentUser = this.loadPortalUser();
     this.selectedRouteId = null;
     this.selectedStopId = null;
     this.selectedBusId = null;
@@ -92,7 +92,7 @@ class StateManager {
     // 3. Bundled data.json fallback
     if (!loaded) {
       try {
-        const djRes = await fetch('data.json');
+        const djRes = await fetch('/data.json');
         if (djRes.ok) {
           const dj = await djRes.json();
           this.routes = dj.routes || [];
@@ -438,12 +438,48 @@ class StateManager {
     }
   }
 
+  getPortalStorageKey(roleOverride) {
+    let portal = roleOverride;
+    if (!portal) {
+      portal = (typeof window.resolveNellaiPortal === 'function')
+        ? window.resolveNellaiPortal()
+        : (window.APP_FLAVOR || 'passenger');
+    }
+    if (portal === 'conductor') portal = 'Bus';
+    if (!portal || portal === 'all') return 'citybus_user';
+    return 'citybus_user_' + portal;
+  }
+
+  loadPortalUser(roleOverride) {
+    const key = this.getPortalStorageKey(roleOverride);
+    try {
+      const scoped = JSON.parse(localStorage.getItem(key) || 'null');
+      if (scoped) return scoped;
+      if (key !== 'citybus_user') {
+        const legacy = JSON.parse(localStorage.getItem('citybus_user') || 'null');
+        const activePortal = key.replace('citybus_user_', '');
+        const legacyRole = legacy && legacy.role === 'conductor' ? 'Bus' : (legacy && legacy.role);
+        if (legacy && legacyRole === activePortal) return legacy;
+      }
+    } catch (e) {}
+    return null;
+  }
+
   setCurrentUser(user) {
     this.currentUser = user;
+    const key = this.getPortalStorageKey(user && user.role);
     if (user) {
-      localStorage.setItem('citybus_user', JSON.stringify(user));
+      localStorage.setItem(key, JSON.stringify(user));
     } else {
-      localStorage.removeItem('citybus_user');
+      localStorage.removeItem(key);
+      try {
+        const legacy = JSON.parse(localStorage.getItem('citybus_user') || 'null');
+        const activePortal = key.replace('citybus_user_', '');
+        const legacyRole = legacy && legacy.role === 'conductor' ? 'Bus' : (legacy && legacy.role);
+        if (legacy && (key === 'citybus_user' || legacyRole === activePortal)) {
+          localStorage.removeItem('citybus_user');
+        }
+      } catch (e) {}
     }
     this.notify({ type: 'AUTH_CHANGED', user });
   }

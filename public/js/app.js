@@ -8,25 +8,14 @@ class AppController {
   }
 
   init() {
-    // 1. Detect flavor immediately on startup from window, Android service, or localStorage
-    let flavor = window.APP_FLAVOR;
-    if (!flavor && window.AndroidGpsService && typeof window.AndroidGpsService.getFlavor === 'function') {
-      try {
-        const f = window.AndroidGpsService.getFlavor();
-        if (f && f !== 'all') flavor = f;
-      } catch (e) {}
-    }
-    if (!flavor) {
-      try {
-        const cached = localStorage.getItem('citybus_app_flavor');
-        if (cached && cached !== 'all') flavor = cached;
-      } catch (e) {}
-    }
-
+    // 1. Detect portal flavor from Android native service or dedicated URL route (/, /passenger, /bus, /admin)
+    let flavor = (typeof window.resolveNellaiPortal === 'function') ? window.resolveNellaiPortal() : window.APP_FLAVOR;
     if (flavor && flavor !== 'all') {
       this.appFlavor = flavor;
       window.APP_FLAVOR = flavor;
-      try { localStorage.setItem('citybus_app_flavor', flavor); } catch (e) {}
+      if (window.AndroidGpsService) {
+        try { localStorage.setItem('citybus_app_flavor', flavor); } catch (e) {}
+      }
     }
 
     try {
@@ -42,10 +31,16 @@ class AppController {
     } catch (e) {}
 
     const user = window.appState.currentUser;
+    const userRole = user && (user.role === 'conductor' ? 'Bus' : user.role);
+    const matchesPortal = !this.appFlavor || this.appFlavor === 'all' || userRole === this.appFlavor;
 
-    if (user) {
+    if (user && matchesPortal) {
+      user.role = userRole;
       this.showMainApp(user);
     } else {
+      if (user && !matchesPortal) {
+        window.appState.currentUser = null;
+      }
       this.showInitialLoginScreen();
     }
 
@@ -77,9 +72,15 @@ class AppController {
   applyAppFlavor(flavor) {
     if (!flavor || flavor === 'all') return;
     this.appFlavor = flavor;
-    try { localStorage.setItem('citybus_app_flavor', flavor); } catch (e) {}
+    window.APP_FLAVOR = flavor;
+    if (window.AndroidGpsService) {
+      try { localStorage.setItem('citybus_app_flavor', flavor); } catch (e) {}
+    }
+    if (typeof window.applyNellaiPortalDom === 'function') {
+      window.applyNellaiPortalDom(flavor);
+    }
 
-    // Filter role-selector buttons on login screen so only the relevant role is shown
+    // Filter role-selector buttons on login screen so only the relevant role is active
     const roleBtns = document.querySelectorAll('.role-select-btn');
     roleBtns.forEach(btn => {
       const btnRole = btn.getAttribute('data-role');
@@ -92,14 +93,27 @@ class AppController {
       }
     });
 
-    // Auto-select this flavor's role
+    // Auto-select this flavor's role and reload scoped session if flavor changed (e.g. Android native injection)
     this.selectLoginRole(flavor);
 
-    // If user is already logged in, enforce role tab visibility
-    const user = window.appState.currentUser;
-    if (user) {
-      this.syncRoleBasedTabs(user);
+    const scopedUser = window.appState && typeof window.appState.loadPortalUser === 'function'
+      ? window.appState.loadPortalUser(flavor)
+      : (window.appState && window.appState.currentUser);
+    const scopedRole = scopedUser && (scopedUser.role === 'conductor' ? 'Bus' : scopedUser.role);
+
+    if (scopedUser && scopedRole === flavor) {
+      scopedUser.role = scopedRole;
+      window.appState.currentUser = scopedUser;
+      this.showMainApp(scopedUser);
+    } else if (window.appState && window.appState.currentUser) {
+      window.appState.currentUser = null;
+      const loginOverlay = document.getElementById('loginScreenView');
+      const mainWrapper = document.getElementById('appMainWrapper');
+      if (loginOverlay) loginOverlay.classList.add('active');
+      if (mainWrapper) mainWrapper.style.display = 'none';
     }
+
+    if (window.lucide) lucide.createIcons();
   }
 
   /**
@@ -410,8 +424,7 @@ class AppController {
           if (userRole === 'conductor') userRole = 'Bus';
 
           if (userRole !== expectedRole) {
-            const actualRole = userRole.toUpperCase();
-            this.showToast(`Access Denied: This is a ${actualRole} account. Please click the ${actualRole} tab to sign in.`, 'error');
+            this.showRoleAccessDenied(userRole);
             return;
           }
           user.role = userRole;
@@ -439,8 +452,7 @@ class AppController {
         const data = await res.json();
         if (data.success && data.user) {
           if (data.user.role !== expectedRole) {
-            const actualRole = data.user.role.toUpperCase();
-            this.showToast(`Access Denied: This is a ${actualRole} account. Please click the ${actualRole} tab to sign in.`, 'error');
+            this.showRoleAccessDenied(data.user.role);
             return;
           }
           window.appState.setCurrentUser(data.user);
@@ -448,6 +460,10 @@ class AppController {
           this.showToast(`Welcome back, ${data.user.name}! (${data.user.role.toUpperCase()})`, 'success');
           return;
         }
+      } else if (res.status === 403) {
+        const errData = await res.json().catch(() => ({}));
+        this.showToast(errData.error || 'Access Denied for this portal login page.', 'error');
+        return;
       }
     } catch (err) {
       console.warn('Network auth error, attempting local lookup:', err);
@@ -460,8 +476,7 @@ class AppController {
       if (userRole === 'conductor') userRole = 'Bus';
 
       if (userRole !== expectedRole) {
-        const actualRole = userRole.toUpperCase();
-        this.showToast(`Access Denied: This is a ${actualRole} account. Please click the ${actualRole} tab to sign in.`, 'error');
+        this.showRoleAccessDenied(userRole);
         return;
       }
       localUser.role = userRole;
@@ -492,10 +507,34 @@ class AppController {
     this.showToast('Continuing as Guest Passenger. Welcome!', 'info');
   }
 
+  showRoleAccessDenied(actualRole) {
+    const normalized = actualRole === 'conductor' ? 'Bus' : (actualRole || 'passenger');
+    const label = normalized.toUpperCase();
+    const hint = (this.appFlavor && this.appFlavor !== 'all')
+      ? `Please sign in using the dedicated ${label} link.`
+      : `Please click the ${label} tab to sign in.`;
+    const article = /^[AEIOU]/i.test(label) ? 'an' : 'a';
+    this.showToast(`Access Denied: This is ${article} ${label} account. ${hint}`, 'error');
+  }
+
+  goHome() {
+    const user = window.appState && window.appState.currentUser;
+    const homePortal = (user && user.role) || (this.appFlavor && this.appFlavor !== 'all' ? this.appFlavor : 'passenger');
+    this.navigate(homePortal);
+  }
+
   /**
    * Portal Navigation
    */
   navigate(portalName) {
+    const user = window.appState && window.appState.currentUser;
+    const lockedRole = (user && user.role) || (this.appFlavor && this.appFlavor !== 'all' ? this.appFlavor : null);
+    if (lockedRole === 'Bus' || lockedRole === 'admin') {
+      if (portalName !== lockedRole) portalName = lockedRole;
+    } else if (lockedRole === 'passenger' && (portalName === 'Bus' || portalName === 'admin')) {
+      portalName = 'passenger';
+    }
+
     this.currentPortal = portalName;
 
     // Update nav tab active states

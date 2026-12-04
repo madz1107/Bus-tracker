@@ -6,13 +6,16 @@
  *  - Real-time APIs (/api/*, Supabase, Socket.IO): Network-First (Never stale live bus data)
  */
 
-const CACHE_NAME = 'nellai72-pwa-v1.0.3';
+const CACHE_NAME = 'nellai72-pwa-v1.0.4';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/css/style.css',
   '/manifest.json',
+  '/manifest-passenger.json',
+  '/manifest-bus.json',
+  '/manifest-admin.json',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png',
