@@ -33,26 +33,10 @@ class AppController {
     const user = window.appState.currentUser;
     const userRole = user && (user.role === 'conductor' ? 'Bus' : user.role);
     const matchesPortal = !this.appFlavor || this.appFlavor === 'all' || userRole === this.appFlavor;
-    const hasPassengerDeepLink = Boolean(
-      window.passengerTools &&
-      typeof window.passengerTools.hasPassengerDeepLink === 'function' &&
-      window.passengerTools.hasPassengerDeepLink()
-    );
-    const isPassengerPortalContext = !this.appFlavor || this.appFlavor === 'all' || this.appFlavor === 'passenger';
 
     if (user && matchesPortal) {
       user.role = userRole;
       this.showMainApp(user);
-    } else if (hasPassengerDeepLink && isPassengerPortalContext) {
-      // Allow QR code scans (phone camera deep links ?bus= / ?stop=) to jump straight to tracking
-      const qrGuestUser = {
-        id: 'guest-qr-' + Math.floor(Math.random() * 1000),
-        name: 'QR Passenger',
-        email: 'guest@citybus.com',
-        role: 'passenger'
-      };
-      window.appState.setCurrentUser(qrGuestUser);
-      this.showMainApp(qrGuestUser);
     } else {
       if (user && !matchesPortal) {
         window.appState.currentUser = null;
@@ -174,9 +158,6 @@ class AppController {
       this.navigate('Bus');
     } else {
       this.navigate('passenger');
-      if (window.passengerTools && typeof window.passengerTools.consumePendingDeepLink === 'function') {
-        window.passengerTools.consumePendingDeepLink();
-      }
     }
   }
 

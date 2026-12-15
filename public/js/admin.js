@@ -321,9 +321,6 @@ class AdminController {
           <td>${isOnline ? `<span class="status-pill green" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Live</span>` : `<span class="status-pill red" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Offline</span>`}</td>
           <td>
             <div style="display: flex; gap: 0.4rem;">
-              <button class="btn btn-xs btn-outline" onclick="passengerTools && passengerTools.openQrPosterModal('bus', '${bus.id}')" title="View Bus QR Sticker">
-                <i data-lucide="qr-code"></i>
-              </button>
               <button class="btn btn-xs btn-outline" onclick="admin.editBus('${bus.id}')" title="Edit Bus">
                 <i data-lucide="edit"></i>
               </button>
@@ -1925,9 +1922,6 @@ selectRouteForStops(routeId) {
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.4rem;">
-              <button class="btn btn-xs btn-outline" onclick="passengerTools && passengerTools.openQrPosterModal('stop', '${this.escapeHtml(stop.name)}')" title="Stop QR Poster">
-                <i data-lucide="qr-code" style="width:12px;height:12px;"></i>
-              </button>
               <button class="btn btn-xs btn-outline" onclick="admin.editStop('${routeId}', '${stop.id}')" title="Edit Stop">
                 <i data-lucide="edit" style="width:12px;height:12px;"></i>
               </button>

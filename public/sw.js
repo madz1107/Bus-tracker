@@ -6,15 +6,12 @@
  *  - Real-time APIs (/api/*, Supabase, Socket.IO): Network-First (Never stale live bus data)
  */
 
-const CACHE_NAME = 'nellai72-pwa-v1.1.0';
+const CACHE_NAME = 'nellai72-pwa-v1.0.8';
 
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/css/style.css',
-  '/data.json',
-  '/silence.wav',
-  '/assets/vetri-payanam-logo.png',
   '/manifest.json',
   '/manifest-passenger.json',
   '/manifest-bus.json',
@@ -31,13 +28,10 @@ const PRECACHE_ASSETS = [
   '/js/map-manager.js',
   '/js/geo-engine.js',
   '/js/priority-engine.js',
-  '/js/proximity-alarm.js',
   '/js/cloud-db.js',
   '/js/i18n.js',
   '/js/where-is-my-bus.js',
-  '/js/pwa.js',
-  '/js/vendor/jsQR.js',
-  '/js/vendor/qrcode.js'
+  '/js/pwa.js'
 ];
 
 // Install Event: Precache core assets & activate immediately
@@ -85,9 +79,8 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       fetch(req).catch(() => {
-        // Return HTTP 503 offline JSON payload so callers do not confuse offline fallback with live API success
+        // Return offline JSON error for API requests if completely offline
         return new Response(JSON.stringify({ offline: true, error: 'Network offline' }), {
-          status: 503,
           headers: { 'Content-Type': 'application/json' }
         });
       })
@@ -120,13 +113,13 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cachedResponse) => {
       const fetchPromise = fetch(req)
         .then((networkResponse) => {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+          if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse || new Response('', { status: 504 }));
+        .catch(() => null);
 
       return cachedResponse || fetchPromise;
     })

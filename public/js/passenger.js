@@ -844,9 +844,6 @@ class PassengerController {
     this.renderFavoriteCommutes();
     this.renderPriorityLeaderboard();
     this.renderFleetGrid();
-    if (window.passengerTools && typeof window.passengerTools.updateOfflineBanner === 'function') {
-      window.passengerTools.updateOfflineBanner();
-    }
   }
 
   /**

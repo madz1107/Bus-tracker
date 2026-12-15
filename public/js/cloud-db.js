@@ -240,9 +240,6 @@
                 } else {
                   window.appState.routes.push(freshRoute);
                 }
-                if (typeof window.appState.saveOfflineSnapshot === 'function') {
-                  window.appState.saveOfflineSnapshot('realtime');
-                }
                 window.appState.notify({ type: 'ROUTES_UPDATED', route: freshRoute });
               }
             }

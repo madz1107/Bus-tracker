@@ -151,20 +151,11 @@
       locationPermissionDenied: "Could not access your location. Please grant location permissions.",
       nearestStopFoundToast: "Nearest stop found:",
 
-      // Scheduled Timetable, QR Scanner & Offline Mode
-      scanQrBtn: "Scan QR",
+      // Scheduled Timetable
       timetableBtn: "Timetable",
-      offlineFaresBtn: "Offline Fares",
-      wimbBusQrBtn: "Bus QR",
       wimbScheduleBtn: "Schedule",
       timetableModalTitle: "Bus Scheduled Timetable",
-      timetableModalSub: "First bus, last bus, frequency & day departures",
-      qrScannerTitle: "Scan Bus or Stop QR Code",
-      qrScannerSub: "Scan a QR sticker inside a bus or at a bus stop",
-      qrPosterTitle: "Stop & Bus QR Code Stickers",
-      qrPosterSub: "Download or scan QR links for stops and buses",
-      offlineModalTitle: "Offline Mode: Cached Routes, Stops & Fare Table",
-      offlineModalSub: "Works without internet using your synced transit data"
+      timetableModalSub: "First bus, last bus, frequency & day departures"
     },
 
     ta: {
@@ -311,20 +302,11 @@
       locationPermissionDenied: "உங்கள் இருப்பிடத்தை அணுக முடியவில்லை. Location அனுமதியை வழங்கவும்.",
       nearestStopFoundToast: "அருகிலுள்ள நிறுத்தம் கண்டறியப்பட்டது:",
 
-      // Scheduled Timetable, QR Scanner & Offline Mode
-      scanQrBtn: "QR ஸ்கேன்",
+      // Scheduled Timetable
       timetableBtn: "நேர அட்டவணை",
-      offlineFaresBtn: "ஆஃப்லைன் கட்டணம்",
-      wimbBusQrBtn: "பேருந்து QR",
       wimbScheduleBtn: "அட்டவணை",
       timetableModalTitle: "பேருந்து நேர அட்டவணை",
-      timetableModalSub: "முதல் பேருந்து, கடைசி பேருந்து & புறப்பாடு நேரங்கள்",
-      qrScannerTitle: "பேருந்து / நிறுத்த QR ஸ்கேன்",
-      qrScannerSub: "பேருந்தில் அல்லது நிறுத்தத்தில் உள்ள QR குறியீட்டை ஸ்கேன் செய்யவும்",
-      qrPosterTitle: "நிறுத்தம் & பேருந்து QR ஸ்டிக்கர்கள்",
-      qrPosterSub: "பேருந்து & நிறுத்த QR குறியீடுகளை பதிவிறக்கவும்",
-      offlineModalTitle: "ஆஃப்லைன்: சேமிக்கப்பட்ட வழித்தடம் & கட்டண அட்டவணை",
-      offlineModalSub: "இணையம் இல்லாத போதும் நிறுத்தங்கள் மற்றும் கட்டணத்தை பார்க்கலாம்"
+      timetableModalSub: "முதல் பேருந்து, கடைசி பேருந்து & புறப்பாடு நேரங்கள்"
     }
   };
 
@@ -427,9 +409,6 @@
 
       if (window.app && typeof window.app.updateActiveBusesBadge === 'function') {
         window.app.updateActiveBusesBadge();
-      }
-      if (window.passengerTools && typeof window.passengerTools.updateOfflineBanner === 'function') {
-        window.passengerTools.updateOfflineBanner();
       }
     }
 
