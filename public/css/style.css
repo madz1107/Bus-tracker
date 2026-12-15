@@ -9,12 +9,12 @@
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
   --primary-border: #bfdbfe;
-  
+
   --transit-blue: #1e40af;
   --emerald: #10b981;
   --emerald-light: #ecfdf5;
   --emerald-border: #a7f3d0;
-  
+
   --amber: #f59e0b;
   --amber-light: #fffbeb;
   --amber-border: #fde68a;
@@ -35,8 +35,8 @@
   --slate-300: #cbd5e1;
   --slate-200: #e2e8f0;
   --slate-100: #f1f5f9;
-  --slate-50:  #f8fafc;
-  --white:     #ffffff;
+  --slate-50: #f8fafc;
+  --white: #ffffff;
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -61,7 +61,9 @@
 }
 
 /* Global Reset */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -81,25 +83,65 @@ body {
 }
 
 /* Typography Utilities */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--slate-900);
   letter-spacing: -0.02em;
 }
 
-.text-primary { color: var(--primary) !important; }
-.text-emerald { color: var(--emerald) !important; }
-.text-amber   { color: var(--amber) !important; }
-.text-blue    { color: var(--primary) !important; }
-.text-muted   { color: var(--slate-500) !important; }
-.text-xs      { font-size: 0.75rem !important; }
-.text-sm      { font-size: 0.875rem !important; }
-.font-bold    { font-weight: 700 !important; }
-.mb-1 { margin-bottom: 0.25rem; }
-.mb-2 { margin-bottom: 0.5rem; }
-.mb-3 { margin-bottom: 0.75rem; }
-.mb-4 { margin-bottom: 1rem; }
+.text-primary {
+  color: var(--primary) !important;
+}
+
+.text-emerald {
+  color: var(--emerald) !important;
+}
+
+.text-amber {
+  color: var(--amber) !important;
+}
+
+.text-blue {
+  color: var(--primary) !important;
+}
+
+.text-muted {
+  color: var(--slate-500) !important;
+}
+
+.text-xs {
+  font-size: 0.75rem !important;
+}
+
+.text-sm {
+  font-size: 0.875rem !important;
+}
+
+.font-bold {
+  font-weight: 700 !important;
+}
+
+.mb-1 {
+  margin-bottom: 0.25rem;
+}
+
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+
+.mb-3 {
+  margin-bottom: 0.75rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
 
 /* ========================================================
    HEADER & NAVIGATION
@@ -166,9 +208,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes pulse-beacon {
-  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+
+  100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
 .logo-text {
@@ -951,8 +1004,15 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ========================================================
@@ -1069,7 +1129,9 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   font-size: 0.82rem;
 }
 
-.form-group label, .form-col label, .search-field label {
+.form-group label,
+.form-col label,
+.search-field label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -1156,8 +1218,17 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes pulse-icon {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.15); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
 }
 
 .hero-title {
@@ -1319,7 +1390,12 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes ping {
-  75%, 100% { transform: scale(1.8); opacity: 0; }
+
+  75%,
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
 }
 
 /* ========================================================
@@ -1591,10 +1667,13 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes pulse-arriving {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 4px rgba(37, 99, 235, 0.2);
     transform: scale(1);
   }
+
   50% {
     box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
     transform: scale(1.02);
@@ -1619,7 +1698,8 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   transition: var(--transition);
 }
 
-.fleet-filter-pills .pill:hover, .fleet-filter-pills .pill.active {
+.fleet-filter-pills .pill:hover,
+.fleet-filter-pills .pill.active {
   background: var(--primary);
   color: var(--white);
   border-color: var(--primary);
@@ -1926,8 +2006,15 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes target-pulse {
-  0%, 100% { box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15); }
-  50% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.25); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+  }
+
+  50% {
+    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.25);
+  }
 }
 
 .stop-details-col {
@@ -2030,10 +2117,13 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes beacon-bounce {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
     box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
   }
+
   50% {
     transform: translateY(2px);
     box-shadow: 0 0 18px rgba(37, 99, 235, 0.8);
@@ -2068,8 +2158,17 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.3); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(1.3);
+  }
 }
 
 .transit-live-badge .badge-bus-num {
@@ -2110,8 +2209,13 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes float-glow {
-  0% { box-shadow: 0 0 10px rgba(37, 99, 235, 0.4); }
-  100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.8); }
+  0% {
+    box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
+  }
+
+  100% {
+    box-shadow: 0 0 20px rgba(37, 99, 235, 0.8);
+  }
 }
 
 .timeline-live-bus-floater i {
@@ -2312,7 +2416,9 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 /* Conductor Telemetry Card */
-.conductor-telemetry-card, .conductor-simulator-card, .conductor-map-card {
+.conductor-telemetry-card,
+.conductor-simulator-card,
+.conductor-map-card {
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
@@ -2320,7 +2426,8 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   box-shadow: var(--shadow-sm);
 }
 
-.telemetry-header, .simulator-header {
+.telemetry-header,
+.simulator-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2501,10 +2608,25 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   justify-content: center;
 }
 
-.kpi-icon-bubble.blue   { background: var(--primary-light); color: var(--primary); }
-.kpi-icon-bubble.green  { background: var(--emerald-light); color: var(--emerald); }
-.kpi-icon-bubble.amber  { background: var(--amber-light);   color: var(--amber); }
-.kpi-icon-bubble.purple { background: var(--purple-light);  color: var(--purple); }
+.kpi-icon-bubble.blue {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.kpi-icon-bubble.green {
+  background: var(--emerald-light);
+  color: var(--emerald);
+}
+
+.kpi-icon-bubble.amber {
+  background: var(--amber-light);
+  color: var(--amber);
+}
+
+.kpi-icon-bubble.purple {
+  background: var(--purple-light);
+  color: var(--purple);
+}
 
 .kpi-num {
   font-family: var(--font-display);
@@ -2522,7 +2644,8 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 /* Admin Map & Tables */
-.admin-map-card, .admin-card {
+.admin-map-card,
+.admin-card {
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
@@ -2531,7 +2654,8 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   min-width: 0;
 }
 
-.admin-map-header, .admin-card-header {
+.admin-map-header,
+.admin-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2726,13 +2850,16 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 .modal-body::-webkit-scrollbar {
   width: 6px;
 }
+
 .modal-body::-webkit-scrollbar-track {
   background: #f8fafc;
 }
+
 .modal-body::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 4px;
 }
+
 .modal-body::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
@@ -2795,8 +2922,15 @@ body.female-mode #modalSaveFavorite .form-control:focus {
 }
 
 @keyframes slideUpFade {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .login-card-brand {
@@ -3004,6 +3138,7 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @media (pointer: coarse) {
+
   .login-auth-card .form-control,
   .login-guest-btn {
     min-block-size: 44px;
@@ -3014,39 +3149,48 @@ html[data-portal-lock] .login-portal-badge {
   .login-auth-card {
     padding: 0.7rem 0.95rem;
   }
+
   .login-card-brand {
     flex-direction: row;
     text-align: left;
     gap: 0.55rem;
     margin-bottom: 0.35rem;
   }
+
   .login-brand-icon {
     width: 34px;
     height: 34px;
     flex-shrink: 0;
   }
+
   .login-brand-title {
     font-size: 1.2rem;
   }
+
   .login-card-brand .brand-tagline {
     font-size: 0.6rem;
     letter-spacing: 0.04em;
   }
+
   .login-welcome-text h2 {
     font-size: 1rem;
     margin-bottom: 0.1rem;
   }
+
   .login-welcome-text p {
     margin-bottom: 0.4rem;
     font-size: 0.72rem;
   }
+
   .login-role-selector {
     margin-bottom: 0.4rem;
   }
+
   .login-auth-card .form-group,
   .login-auth-card .form-group.mb-4 {
     margin-bottom: 0.4rem;
   }
+
   .login-guest-action,
   .login-auth-toggle,
   .pwa-login-install-banner {
@@ -3067,7 +3211,8 @@ html[data-portal-lock] .login-portal-badge {
   margin: 1.1rem 0;
 }
 
-.login-divider::before, .login-divider::after {
+.login-divider::before,
+.login-divider::after {
   content: '';
   flex: 1;
   border-bottom: 1px solid var(--slate-200);
@@ -3125,13 +3270,13 @@ html[data-portal-lock] .login-portal-badge {
   width: 100%;
   text-align: left;
   transition: all 0.18s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .role-card-btn:hover {
   border-color: var(--primary);
   background: #EFF6FF;
-  box-shadow: 0 4px 16px rgba(37,99,235,0.13);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.13);
   transform: translateY(-2px);
 }
 
@@ -3183,13 +3328,31 @@ html[data-portal-lock] .login-portal-badge {
   animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.toast-msg.success { background: #065f46; border-left: 4px solid var(--emerald); }
-.toast-msg.error   { background: #991b1b; border-left: 4px solid var(--red); }
-.toast-msg.info    { background: #1e3a8a; border-left: 4px solid var(--primary); }
+.toast-msg.success {
+  background: #065f46;
+  border-left: 4px solid var(--emerald);
+}
+
+.toast-msg.error {
+  background: #991b1b;
+  border-left: 4px solid var(--red);
+}
+
+.toast-msg.info {
+  background: #1e3a8a;
+  border-left: 4px solid var(--primary);
+}
 
 @keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 /* ========================================================
@@ -3319,6 +3482,7 @@ html[data-portal-lock] .login-portal-badge {
   color: #065F46;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
 }
+
 .btn-crowd-option.low-opt.active .crowd-btn-sub {
   color: #047857;
   font-weight: 600;
@@ -3331,6 +3495,7 @@ html[data-portal-lock] .login-portal-badge {
   color: #92400E;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
 }
+
 .btn-crowd-option.mod-opt.active .crowd-btn-sub {
   color: #B45309;
   font-weight: 600;
@@ -3343,6 +3508,7 @@ html[data-portal-lock] .login-portal-badge {
   color: #991B1B;
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
 }
+
 .btn-crowd-option.heavy-opt.active .crowd-btn-sub {
   color: #B91C1C;
   font-weight: 600;
@@ -3465,8 +3631,15 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @keyframes slideInDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ========================================================
@@ -3491,7 +3664,7 @@ html[data-portal-lock] .login-portal-badge {
   display: flex;
   flex-direction: column;
   padding: 1.5rem 0;
-  box-shadow: 2px 0 10px rgba(0,0,0,0.02);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02);
   z-index: 10;
 }
 
@@ -3551,8 +3724,15 @@ html[data-portal-lock] .login-portal-badge {
   font-weight: 800;
 }
 
-.admin-nav-badge.green { background: var(--emerald-light); color: var(--emerald); }
-.admin-nav-badge.purple { background: var(--purple-light); color: var(--purple); }
+.admin-nav-badge.green {
+  background: var(--emerald-light);
+  color: var(--emerald);
+}
+
+.admin-nav-badge.purple {
+  background: var(--purple-light);
+  color: var(--purple);
+}
 
 .admin-sidebar-footer {
   padding: 1.5rem;
@@ -3739,43 +3919,53 @@ html[data-portal-lock] .login-portal-badge {
     padding: 0.65rem 1rem;
     gap: 0.65rem 1rem;
   }
+
   .header-left {
     gap: 0.85rem;
   }
+
   .app-header .logo-icon-wrap {
     width: 38px;
     height: 38px;
   }
+
   .app-header .brand-name {
     font-size: 1.15rem;
   }
+
   .app-header .brand-tagline {
     font-size: 0.64rem;
     letter-spacing: 0.04em;
   }
+
   .header-right {
     gap: 0.4rem;
   }
+
   .user-badge-pill {
     padding: 0.28rem 0.6rem;
     gap: 0.4rem;
     font-size: 0.76rem;
   }
+
   .gender-btn,
   .lang-btn {
     padding: 3px 8px;
     font-size: 0.74rem;
   }
+
   .pwa-install-btn {
     padding: 4px 9px;
     font-size: 0.75rem;
     gap: 4px;
   }
+
   .nav-tab {
     padding: 0.42rem 0.85rem;
     font-size: 0.82rem;
     gap: 0.35rem;
   }
+
   .live-network-badge {
     padding: 0.26rem 0.65rem;
     font-size: 0.74rem;
@@ -3787,30 +3977,37 @@ html[data-portal-lock] .login-portal-badge {
   .search-card {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
   .bus-search-field {
     grid-column: span 2;
   }
+
   .route-selected-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .wimb-main-grid {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
+
   .wimb-map-wrapper,
   .wimb-map-canvas {
     min-height: clamp(260px, 42dvh, 420px);
     height: clamp(260px, 42dvh, 420px);
   }
+
   .wimb-timeline-panel {
     max-height: none;
     overflow-y: visible;
   }
+
   .admin-shell {
     flex-direction: column;
     margin: 0;
     min-height: auto;
   }
+
   .admin-sidebar {
     width: 100%;
     border-right: none;
@@ -3822,11 +4019,13 @@ html[data-portal-lock] .login-portal-badge {
     flex-wrap: wrap;
     gap: 0.65rem;
   }
+
   .admin-sidebar-brand {
     padding: 0;
     margin-bottom: 0;
     font-size: 1rem;
   }
+
   .admin-nav {
     flex-direction: row;
     overflow-x: auto;
@@ -3837,24 +4036,29 @@ html[data-portal-lock] .login-portal-badge {
     order: 3;
     -webkit-overflow-scrolling: touch;
   }
+
   .admin-nav::-webkit-scrollbar {
     display: none;
   }
+
   .admin-nav-btn {
     padding: 0.55rem 0.85rem;
     font-size: 0.84rem;
     white-space: nowrap;
     flex-shrink: 0;
   }
+
   .admin-sidebar-footer {
     padding: 0;
     border-top: none;
   }
+
   .admin-main-content {
     height: auto;
     overflow-y: visible;
     padding: clamp(0.75rem, 2.5vw, 1.5rem);
   }
+
   .admin-stops-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3867,6 +4071,7 @@ html[data-portal-lock] .login-portal-badge {
     gap: 0.5rem;
     margin-bottom: 0.9rem;
   }
+
   .passenger-hero-actions .hero-action-btn {
     width: 100%;
     justify-content: center;
@@ -3879,93 +4084,114 @@ html[data-portal-lock] .login-portal-badge {
     gap: 0.55rem;
     padding: 0.6rem 0.75rem;
   }
+
   .header-left {
     width: 100%;
     justify-content: space-between;
     gap: 0.5rem;
   }
+
   .header-right {
     width: 100%;
     justify-content: center;
     gap: 0.4rem;
   }
+
   .portal-nav {
     width: 100%;
     justify-content: space-around;
   }
+
   .nav-tab {
     flex: 1 1 auto;
     justify-content: center;
     padding: 0.45rem 0.65rem;
     font-size: 0.82rem;
   }
+
   .passenger-mode-tabs {
     width: 100%;
   }
+
   .passenger-mode-tab {
     flex: 1 1 auto;
     justify-content: center;
     font-size: 0.8rem;
     padding: 0.48rem 0.6rem;
   }
+
   .search-card {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .btn-search,
   .bus-search-field,
   .bus-search-btn {
     grid-column: span 1;
     width: 100%;
   }
+
   .form-row {
     flex-direction: column;
     gap: 0.75rem;
   }
+
   .modal-split-grid,
   .modal-two-col-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .priority-cards-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
   .wimb-header-hud {
     flex-direction: column;
     align-items: flex-start;
     padding: 0.9rem;
   }
+
   .wimb-hud-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: 0.65rem;
   }
+
   .wimb-actions {
     width: 100%;
   }
+
   .wimb-actions #wimbBusSelector {
     flex: 1 1 100%;
   }
+
   .wimb-map-wrapper,
   .wimb-map-canvas {
     min-height: clamp(230px, 38dvh, 340px);
     height: clamp(230px, 38dvh, 340px);
   }
+
   .smart-crowd-alert {
     flex-direction: column;
     align-items: flex-start;
   }
+
   .smart-crowd-btn {
     width: 100%;
     justify-content: center;
   }
+
   .crowd-buttons-grid {
     gap: 0.4rem;
   }
+
   .route-stop-row {
     flex-wrap: wrap;
     gap: 0.6rem;
     padding: 0.75rem;
   }
+
   .floating-alarm-widget {
     bottom: 0.75rem;
     right: 0.75rem;
@@ -3975,32 +4201,40 @@ html[data-portal-lock] .login-portal-badge {
     gap: 0.75rem;
     padding: 0.65rem 0.85rem;
   }
+
   .toast-container {
     left: 0.75rem;
     right: 0.75rem;
     bottom: 0.75rem;
   }
+
   .modal-overlay {
     padding: 0.65rem;
   }
+
   .modal-card {
     max-height: min(94dvh, 740px);
   }
+
   .btn {
     white-space: normal;
     text-align: center;
   }
+
   .offline-standby-card {
     flex-direction: column;
     text-align: center;
     padding: 1.1rem;
   }
+
   .cond-map-canvas {
     height: clamp(210px, 35dvh, 280px);
   }
+
   .card-header-row {
     flex-wrap: wrap;
   }
+
   .search-input-wrap {
     max-width: 100%;
   }
@@ -4041,6 +4275,7 @@ html[data-portal-lock] .login-portal-badge {
     transform: translateY(100px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
@@ -4074,10 +4309,12 @@ html[data-portal-lock] .login-portal-badge {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
   }
+
   50% {
     transform: scale(1.06);
     box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
   }
+
   100% {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
@@ -4170,12 +4407,29 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @keyframes bellRingTilt {
-  0% { transform: rotate(0deg); }
-  20% { transform: rotate(-18deg); }
-  40% { transform: rotate(18deg); }
-  60% { transform: rotate(-12deg); }
-  80% { transform: rotate(8deg); }
-  100% { transform: rotate(0deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  20% {
+    transform: rotate(-18deg);
+  }
+
+  40% {
+    transform: rotate(18deg);
+  }
+
+  60% {
+    transform: rotate(-12deg);
+  }
+
+  80% {
+    transform: rotate(8deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
 }
 
 .ringing-bell-ripple {
@@ -4200,6 +4454,7 @@ html[data-portal-lock] .login-portal-badge {
     height: 70px;
     opacity: 0.9;
   }
+
   100% {
     width: 130px;
     height: 130px;
@@ -4742,9 +4997,20 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @keyframes pulseBeacon {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  50% { transform: scale(1.3); opacity: 1; }
-  100% { transform: scale(0.9); opacity: 0.7; }
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
 }
 
 /* Route Bar inside Hero */
@@ -4902,7 +5168,7 @@ html[data-portal-lock] .login-portal-badge {
   padding: 6px 10px;
   border-radius: 10px;
   font-family: monospace;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 .duration-label {
@@ -5582,8 +5848,15 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @keyframes radarWave {
-  0% { transform: scale(0.6); opacity: 1; }
-  100% { transform: scale(2.2); opacity: 0; }
+  0% {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
 
 .radar-info {
@@ -5665,12 +5938,12 @@ html[data-portal-lock] .login-portal-badge {
   .cockpit-container {
     padding: 0.25rem 0.25rem 2rem;
   }
-  
+
   .cockpit-driver-row {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .cockpit-driver-right {
     align-items: flex-start;
     width: 100%;
@@ -5681,7 +5954,7 @@ html[data-portal-lock] .login-portal-badge {
   .crowd-buttons-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .btn-crowd-card {
     flex-direction: row;
     gap: 12px;
@@ -6181,7 +6454,7 @@ body.female-mode .passenger-mode-tab.active {
     padding-top: env(safe-area-inset-top, 0);
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
-  
+
   .pwa-install-btn,
   .pwa-login-install-banner {
     display: none !important;
@@ -6329,6 +6602,7 @@ body.female-mode .passenger-mode-tab.active {
 }
 
 @media (max-width: 640px) {
+
   .timetable-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
