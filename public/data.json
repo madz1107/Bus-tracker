@@ -108,6 +108,12 @@
       "roadway": [],
       "created_at": "2026-10-24T15:52:30.90518+00:00",
       "description": "",
+      "schedule": {
+        "firstBus": "05:30",
+        "lastBus": "22:15",
+        "frequencyMins": 15,
+        "operatingDays": "Daily"
+      },
       "fareMatrix": {}
     },
     {
@@ -218,6 +224,12 @@
       "roadway": [],
       "created_at": "2026-10-18T16:59:21.741018+00:00",
       "description": "Junction Railway Station • Junction Bus Stand • Vannarpettai • TVS • Palayankottai • New Bus Stand",
+      "schedule": {
+        "firstBus": "05:45",
+        "lastBus": "22:30",
+        "frequencyMins": 15,
+        "operatingDays": "Daily"
+      },
       "fareMatrix": {
         "stop-1-1_stop-1-2": 5,
         "stop-1-1_stop-1-3": 7,
@@ -399,6 +411,12 @@
       "roadway": [],
       "created_at": "2026-10-23T10:49:15.272855+00:00",
       "description": "New Bus Stand • Vannarpettai • Junction • Town Arch • Pettai • Suthamalli • Kallur • Mukkudal",
+      "schedule": {
+        "firstBus": "06:00",
+        "lastBus": "21:30",
+        "frequencyMins": 30,
+        "operatingDays": "Daily"
+      },
       "fareMatrix": {
         "stop-8-1_stop-8-2": 5,
         "stop-8-1_stop-8-3": 7,

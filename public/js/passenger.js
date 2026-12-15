@@ -304,6 +304,15 @@ class PassengerController {
       const firstStopName = (r.stops && r.stops[0]) ? (window.I18n ? window.I18n.getStopName(r.stops[0].name) : r.stops[0].name) : '';
       const lastStopName = (r.stops && r.stops[r.stops.length - 1]) ? (window.I18n ? window.I18n.getStopName(r.stops[r.stops.length - 1].name) : r.stops[r.stops.length - 1].name) : '';
 
+      const isTa = window.I18n && window.I18n.getLanguage() === 'ta';
+      const schedInfo = window.ScheduleHelper ? window.ScheduleHelper.getNextDepartureInfo(r, 0, isTa) : null;
+      const schedChip = schedInfo
+        ? `<div style="font-size: 0.74rem; color: #1d4ed8; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+             <span>🕐 ${schedInfo.firstBusStr} – ${schedInfo.lastBusStr} • ${isTa ? `${schedInfo.schedule.frequencyMins} நிமி.` : `Every ${schedInfo.schedule.frequencyMins}m`}</span>
+           </div>`
+        : '';
+      const schedBtnText = isTa ? 'நேர அட்டவணை' : 'Schedule';
+
       return `
         <tr class="${isSelected ? 'selected-route-row' : ''}" style="cursor: pointer;" onclick="passenger.selectRouteFromTable('${r.id}')">
           <td>
@@ -316,6 +325,7 @@ class PassengerController {
             <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">
               ${r.description ? r.description : `${firstStopName} ➔ ${lastStopName}`}
             </div>
+            ${schedChip}
           </td>
           <td style="text-align: center; font-weight: 600; color: #475569;">
             ${totalStops}
@@ -326,9 +336,14 @@ class PassengerController {
             </span>
           </td>
           <td style="text-align: right;">
-            <button class="btn btn-xs ${isSelected ? 'btn-primary' : 'btn-outline'}" onclick="event.stopPropagation(); passenger.selectRouteFromTable('${r.id}')">
-              ${selectBtnText}
-            </button>
+            <div style="display: inline-flex; gap: 5px; justify-content: flex-end; flex-wrap: wrap;">
+              <button class="btn btn-xs btn-outline" onclick="event.stopPropagation(); passengerTools && passengerTools.openTimetableModal('${r.id}', 0)" title="${schedBtnText}">
+                🕐
+              </button>
+              <button class="btn btn-xs ${isSelected ? 'btn-primary' : 'btn-outline'}" onclick="event.stopPropagation(); passenger.selectRouteFromTable('${r.id}')">
+                ${selectBtnText}
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -346,14 +361,17 @@ class PassengerController {
     const title = document.getElementById('routeSelectedBoxTitle');
     if (box) box.style.display = 'block';
     if (title) {
+      const isTa = window.I18n && window.I18n.getLanguage() === 'ta';
       const routeDisplayName = window.I18n ? window.I18n.getRouteName(route.name) : route.name;
+      const schedHtml = window.ScheduleHelper ? window.ScheduleHelper.renderInlineCard(route, 0, isTa) : '';
       title.innerHTML = `
-        <div style="display: flex; flex-direction: column; gap: 4px;">
-          <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span style="background: ${route.color || '#3b82f6'}; color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 800;">${route.code}</span>
             <span>${routeDisplayName}</span>
           </div>
           ${route.description ? `<div style="font-size: 0.82rem; font-weight: 500; color: #64748b;">📝 ${route.description}</div>` : ''}
+          ${schedHtml}
         </div>
       `;
     }
@@ -826,6 +844,9 @@ class PassengerController {
     this.renderFavoriteCommutes();
     this.renderPriorityLeaderboard();
     this.renderFleetGrid();
+    if (window.passengerTools && typeof window.passengerTools.updateOfflineBanner === 'function') {
+      window.passengerTools.updateOfflineBanner();
+    }
   }
 
   /**
@@ -980,6 +1001,12 @@ class PassengerController {
     }
 
     const routeDisplayName = route ? (window.I18n ? window.I18n.getRouteName(route.name) : route.name) : (isTa ? 'ஒதுக்கப்படாத வழித்தடம்' : 'Unassigned Route');
+    const targetStopIdx = (route && Array.isArray(route.stops) && targetStop)
+      ? Math.max(0, route.stops.findIndex(s => s.id === targetStop.id))
+      : 0;
+    const offlineScheduleHtml = (route && window.ScheduleHelper)
+      ? window.ScheduleHelper.renderInlineCard(route, targetStopIdx, isTa)
+      : '';
 
     return `
       <div class="priority-card rank-other bus-card-offline" data-bus-id="${bus.id}" style="border-color: #fecaca; background: #ffffff;">
@@ -1011,6 +1038,8 @@ class PassengerController {
             <div class="eta-label-tag" style="color: #991b1b;">${offlineTitle}</div>
             <div class="eta-time-val" style="font-size: 1.15rem; color: #dc2626;">${offlineSub}</div>
           </div>
+
+          ${offlineScheduleHtml}
 
           <!-- Telemetry Row -->
           <div class="priority-metrics-row">
@@ -1218,6 +1247,11 @@ class PassengerController {
       }
 
       let cardsHtml = '';
+      const primaryBoardIdx = (primaryDirect.route.stops || []).findIndex(s => s.id === primaryDirect.fromStop.id);
+      const scheduleBannerHtml = window.ScheduleHelper
+        ? `<div style="grid-column: 1 / -1;">${window.ScheduleHelper.renderInlineCard(primaryDirect.route, Math.max(0, primaryBoardIdx), isTa)}</div>`
+        : '';
+
       if (allDirectBuses.length > 0) {
         cardsHtml = allDirectBuses.map((item, idx) => {
           return this.generateBusPriorityCardHtml(item.route, item.stopObj, item, idx === 0, isTa, toName, fare);
@@ -1253,7 +1287,7 @@ class PassengerController {
         `;
       }
 
-      container.innerHTML = ticketPriceHtml + cardsHtml;
+      container.innerHTML = ticketPriceHtml + scheduleBannerHtml + cardsHtml;
       if (window.lucide) lucide.createIcons();
       return;
     }
@@ -1702,7 +1736,12 @@ class PassengerController {
       `;
     }
 
-    container.innerHTML = ticketPriceHtml + smartSuggestionHtml + cardsHtml;
+    const routeStopIdx = Math.max(0, (route.stops || []).findIndex(s => s.id === (targetStop ? targetStop.id : '')));
+    const routeScheduleBannerHtml = window.ScheduleHelper
+      ? `<div style="grid-column: 1 / -1;">${window.ScheduleHelper.renderInlineCard(route, routeStopIdx, isTa)}</div>`
+      : '';
+
+    container.innerHTML = ticketPriceHtml + routeScheduleBannerHtml + smartSuggestionHtml + cardsHtml;
 
     if (window.lucide) {
       lucide.createIcons();

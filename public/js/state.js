@@ -3,6 +3,7 @@
  */
 class StateManager {
   constructor() {
+    this.OFFLINE_CACHE_KEY = 'nellai_offline_transit_cache_v1';
     this.routes = [];
     this.buses = [];
     this.users = [];
@@ -10,6 +11,9 @@ class StateManager {
     this.selectedRouteId = null;
     this.selectedStopId = null;
     this.selectedBusId = null;
+    this.isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false);
+    this.isUsingCachedData = false;
+    this.lastSyncedAt = null;
     this.listeners = new Set();
     
     // Cross-tab Instant Sync Channel
@@ -29,27 +33,206 @@ class StateManager {
     window.addEventListener('focus', () => this.pollBusesOnce());
     window.addEventListener('pageshow', () => this.pollBusesOnce());
 
-    // Initialize state
-    this.init();
+    window.addEventListener('offline', () => {
+      this.setOfflineStatus(true, true);
+    });
+    window.addEventListener('online', () => {
+      this.setOfflineStatus(false, false);
+      this.syncOfflineCacheNow();
+    });
+
+    // Initialize state and expose promise for deep-links (QR scans)
+    this.readyPromise = this.init();
+  }
+
+  normalizeRouteData(remoteRoute, local = null, localDescs = null, localSchedules = null) {
+    if (!localDescs) {
+      try { localDescs = JSON.parse(localStorage.getItem('nellai_route_descriptions') || '{}'); } catch (_) { localDescs = {}; }
+    }
+    if (!localSchedules) {
+      try { localSchedules = JSON.parse(localStorage.getItem('nellai_route_schedules') || '{}'); } catch (_) { localSchedules = {}; }
+    }
+    const firstStop = (remoteRoute.stops && remoteRoute.stops[0]) || null;
+    const descFromStops = (firstStop && firstStop._routeDescription !== undefined) ? firstStop._routeDescription : null;
+    const storedDesc = localDescs[remoteRoute.id];
+    const resolvedDesc = descFromStops !== null
+      ? descFromStops
+      : (storedDesc !== undefined
+          ? storedDesc
+          : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')));
+
+    const schedFromStops = (firstStop && firstStop._routeSchedule) ? firstStop._routeSchedule : null;
+    const resolvedSchedule = schedFromStops || remoteRoute.schedule || localSchedules[remoteRoute.id] || (local ? local.schedule : null) || null;
+
+    const resolvedFare = (remoteRoute.fareMatrix && Object.keys(remoteRoute.fareMatrix).length > 0)
+      ? remoteRoute.fareMatrix
+      : (remoteRoute.fare_matrix && Object.keys(remoteRoute.fare_matrix).length > 0)
+        ? remoteRoute.fare_matrix
+        : ((local && local.fareMatrix) ? local.fareMatrix : {});
+
+    return {
+      ...remoteRoute,
+      description: resolvedDesc,
+      schedule: resolvedSchedule,
+      fareMatrix: resolvedFare
+    };
+  }
+
+  saveOfflineSnapshot(source = 'network') {
+    if (!Array.isArray(this.routes) || this.routes.length === 0) return false;
+    try {
+      const sanitizedBuses = (this.buses || []).map((b) => ({
+        id: b.id,
+        busNumber: b.busNumber,
+        regNumber: b.regNumber,
+        BusName: b.BusName || b.name,
+        name: b.name || b.BusName,
+        routeId: b.routeId,
+        assignedRouteIds: Array.isArray(b.assignedRouteIds) ? b.assignedRouteIds : (b.routeId ? [b.routeId] : []),
+        isVetriPayanam: Boolean(b.isVetriPayanam),
+        currentStopName: b.currentStopName || '',
+        lastUpdated: b.lastUpdated || null,
+        status: b.isTripActive ? (b.status || 'Running') : 'Offline',
+        isTripActive: Boolean(b.isTripActive)
+      }));
+      const savedAt = new Date().toISOString();
+      const snapshot = {
+        version: 1,
+        savedAt,
+        source,
+        routes: this.routes,
+        buses: sanitizedBuses
+      };
+      localStorage.setItem(this.OFFLINE_CACHE_KEY, JSON.stringify(snapshot));
+      this.lastSyncedAt = savedAt;
+      return true;
+    } catch (e) {
+      console.warn('Offline snapshot save skipped:', e);
+      return false;
+    }
+  }
+
+  loadOfflineSnapshot() {
+    try {
+      const raw = localStorage.getItem(this.OFFLINE_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.routes) && parsed.routes.length > 0) {
+        return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  getOfflineCacheSummary() {
+    const snap = this.loadOfflineSnapshot();
+    const routes = (this.routes && this.routes.length > 0) ? this.routes : (snap ? snap.routes : []);
+    const buses = (this.buses && this.buses.length > 0) ? this.buses : (snap ? snap.buses : []);
+    const uniqueStopKeys = new Set();
+    let fareEntries = 0;
+    (routes || []).forEach((r) => {
+      (r.stops || []).forEach((s) => {
+        if (s && s.name) uniqueStopKeys.add(String(s.name).trim().toLowerCase());
+      });
+      if (r.fareMatrix) fareEntries += Object.keys(r.fareMatrix).length;
+    });
+    return {
+      hasCache: Boolean(snap) || routes.length > 0,
+      routeCount: routes.length,
+      stopCount: uniqueStopKeys.size,
+      busCount: buses.length,
+      fareCount: fareEntries,
+      savedAt: (snap && snap.savedAt) || this.lastSyncedAt || null,
+      isOffline: Boolean(this.isOffline),
+      isUsingCachedData: Boolean(this.isUsingCachedData)
+    };
+  }
+
+  setOfflineStatus(offline, markBusesOffline = false) {
+    const nextOffline = Boolean(offline);
+    const changed = (this.isOffline !== nextOffline);
+    this.isOffline = nextOffline;
+    if (nextOffline) {
+      this.isUsingCachedData = true;
+      if (markBusesOffline && Array.isArray(this.buses)) {
+        this.buses.forEach((b) => {
+          const isConductorActive = localStorage.getItem('citybus_active_trip_' + b.id) === 'true';
+          if (!isConductorActive) {
+            b.isTripActive = false;
+            b.status = 'Offline';
+            b.speed = 0;
+          }
+        });
+      }
+    }
+    if (changed) {
+      this.notify({ type: 'OFFLINE_STATE_CHANGED', offline: nextOffline });
+    }
+  }
+
+  async syncOfflineCacheNow() {
+    let synced = false;
+    try {
+      const res = await fetch(`/api/state?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && !data.offline && (Array.isArray(data.routes) && data.routes.length > 0)) {
+          this.routes = data.routes.map(r => this.normalizeRouteData(r, this.getRouteById(r.id)));
+          if (Array.isArray(data.buses)) this.buses = data.buses;
+          synced = true;
+        }
+      }
+    } catch (e) {}
+
+    if (!synced && window.supabaseClient && navigator.onLine !== false) {
+      try {
+        const [busesRes, routesRes] = await Promise.all([
+          window.supabaseClient.from('buses').select('*'),
+          window.supabaseClient.from('routes').select('*')
+        ]);
+        if (routesRes.data && routesRes.data.length > 0) {
+          this.routes = routesRes.data.map(r => this.normalizeRouteData(r, this.getRouteById(r.id)));
+          synced = true;
+        }
+        if (busesRes.data && busesRes.data.length > 0) {
+          this.buses = busesRes.data.map(r => window.CloudDB ? window.CloudDB.rowToBus(r) : r);
+        }
+      } catch (e) {}
+    }
+
+    if (synced) {
+      this.isOffline = false;
+      this.isUsingCachedData = false;
+      this.saveOfflineSnapshot('manual-sync');
+      this.notify({ type: 'ROUTES_UPDATED' });
+      this.notify({ type: 'FLEET_UPDATED' });
+      this.notify({ type: 'OFFLINE_STATE_CHANGED', offline: false });
+      return true;
+    }
+    return false;
   }
 
   async init() {
     let loaded = false;
+    let loadedFromNetwork = false;
     try {
       const res = await fetch('/api/state');
       if (res.ok) {
         const data = await res.json();
-        this.routes = data.routes || [];
-        this.buses = data.buses || [];
-        this.users = data.users || [];
-        loaded = (this.routes.length > 0 || this.buses.length > 0);
+        if (data && !data.offline && ((data.routes && data.routes.length > 0) || (data.buses && data.buses.length > 0))) {
+          this.routes = (data.routes || []).map(r => this.normalizeRouteData(r));
+          this.buses = data.buses || [];
+          this.users = data.users || [];
+          loaded = true;
+          loadedFromNetwork = true;
+        }
       }
     } catch (e) {
       console.warn('Backend fetch fallback to cached state', e);
     }
 
-    // 2. Direct Supabase Fallback (Crucial for Capacitor native app when standalone)
-    if (!loaded && window.supabaseClient) {
+    // 2. Direct Supabase Fallback (Crucial for Capacitor native app or serverless fallback)
+    if (!loaded && navigator.onLine !== false && window.supabaseClient) {
       try {
         const [busesRes, routesRes, usersRes] = await Promise.all([
           window.supabaseClient.from('buses').select('*'),
@@ -61,45 +244,64 @@ class StateManager {
         }
         if (routesRes.data && routesRes.data.length > 0) {
           let localDescs = {};
+          let localSchedules = {};
           try { localDescs = JSON.parse(localStorage.getItem('nellai_route_descriptions') || '{}'); } catch (_) {}
+          try { localSchedules = JSON.parse(localStorage.getItem('nellai_route_schedules') || '{}'); } catch (_) {}
           this.routes = routesRes.data.map(remoteRoute => {
             const local = this.routes.find(r => r.id === remoteRoute.id);
-            const descFromStops = (remoteRoute.stops && remoteRoute.stops[0] && remoteRoute.stops[0]._routeDescription !== undefined)
-              ? remoteRoute.stops[0]._routeDescription
-              : null;
-            const storedDesc = localDescs[remoteRoute.id];
-            const resolvedDesc = descFromStops !== null
-              ? descFromStops
-              : (storedDesc !== undefined
-                  ? storedDesc
-                  : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')));
-            return {
-              ...remoteRoute,
-              description: resolvedDesc,
-              fareMatrix: remoteRoute.fareMatrix || remoteRoute.fare_matrix || (local ? local.fareMatrix : null) || {}
-            };
+            return this.normalizeRouteData(remoteRoute, local, localDescs, localSchedules);
           });
         }
         if (usersRes.data && usersRes.data.length > 0) {
           this.users = usersRes.data;
         }
         loaded = (this.routes.length > 0 || this.buses.length > 0);
+        if (loaded) loadedFromNetwork = true;
       } catch (sbErr) {
         console.warn('Supabase direct query fallback notice:', sbErr);
       }
     }
 
-    // 3. Bundled data.json fallback
+    // 3. Offline LocalStorage Snapshot (preserves latest synced routes, stops, schedules & fares)
+    if (!loaded) {
+      const cached = this.loadOfflineSnapshot();
+      if (cached) {
+        this.routes = (cached.routes || []).map(r => this.normalizeRouteData(r));
+        this.buses = (cached.buses || []).map(b => ({
+          ...b,
+          isTripActive: false,
+          status: 'Offline',
+          speed: 0
+        }));
+        this.lastSyncedAt = cached.savedAt || null;
+        this.isUsingCachedData = true;
+        loaded = true;
+      }
+    }
+
+    // 4. Bundled precached data.json fallback
     if (!loaded) {
       try {
         const djRes = await fetch('/data.json');
         if (djRes.ok) {
           const dj = await djRes.json();
-          this.routes = dj.routes || [];
-          this.buses = dj.buses || [];
+          this.routes = (dj.routes || []).map(r => this.normalizeRouteData(r));
+          this.buses = (dj.buses || []).map(b => (
+            navigator.onLine === false ? { ...b, isTripActive: false, status: 'Offline', speed: 0 } : b
+          ));
           this.users = dj.users || [];
+          this.isUsingCachedData = true;
         }
       } catch (djErr) {}
+    }
+
+    if (loadedFromNetwork) {
+      this.isOffline = false;
+      this.isUsingCachedData = false;
+      this.saveOfflineSnapshot('network');
+    } else {
+      this.isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) || true;
+      this.isUsingCachedData = true;
     }
 
     if ((!this.selectedRouteId || !this.getRouteById(this.selectedRouteId)) && this.routes.length > 0) {
@@ -109,6 +311,9 @@ class StateManager {
       this.selectedBusId = this.buses[0].id;
     }
     this.notify();
+    if (this.isOffline) {
+      this.notify({ type: 'OFFLINE_STATE_CHANGED', offline: true });
+    }
 
     // Start live polling for real-time GPS location accuracy across devices
     this.startLivePolling();
@@ -140,6 +345,9 @@ class StateManager {
         if (res.ok) {
           const freshBuses = await res.json();
           if (Array.isArray(freshBuses)) {
+            if (this.isOffline) {
+              this.setOfflineStatus(false, false);
+            }
             // If fleet count changed or IDs differ (e.g., bus added or deleted), sync immediately
             if (freshBuses.length !== this.buses.length || freshBuses.some(fb => !this.getBusById(fb.id))) {
               this.buses = freshBuses;
@@ -219,38 +427,26 @@ class StateManager {
             const freshRoutes = await rRes.json();
             if (Array.isArray(freshRoutes)) {
               let localDescs = {};
+              let localSchedules = {};
               try { localDescs = JSON.parse(localStorage.getItem('nellai_route_descriptions') || '{}'); } catch (_) {}
+              try { localSchedules = JSON.parse(localStorage.getItem('nellai_route_schedules') || '{}'); } catch (_) {}
               const mergedRoutes = freshRoutes.map(remoteRoute => {
                 const local = this.routes.find(r => r.id === remoteRoute.id);
-                const descFromStops = (remoteRoute.stops && remoteRoute.stops[0] && remoteRoute.stops[0]._routeDescription !== undefined)
-                  ? remoteRoute.stops[0]._routeDescription
-                  : null;
-                const storedDesc = localDescs[remoteRoute.id];
-                const resolvedDesc = descFromStops !== null
-                  ? descFromStops
-                  : (storedDesc !== undefined
-                      ? storedDesc
-                      : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')));
-                return {
-                  ...remoteRoute,
-                  description: resolvedDesc,
-                  fareMatrix: (remoteRoute.fareMatrix && Object.keys(remoteRoute.fareMatrix).length > 0)
-                    ? remoteRoute.fareMatrix
-                    : (remoteRoute.fare_matrix && Object.keys(remoteRoute.fare_matrix).length > 0)
-                      ? remoteRoute.fare_matrix
-                      : (local && local.fareMatrix ? local.fareMatrix : {})
-                };
+                return this.normalizeRouteData(remoteRoute, local, localDescs, localSchedules);
               });
               const routesDiffer = JSON.stringify(mergedRoutes) !== JSON.stringify(this.routes);
               if (routesDiffer) {
                 this.routes = mergedRoutes;
+                this.saveOfflineSnapshot('poll');
                 this.notify({ type: 'ROUTES_UPDATED' });
               }
             }
           }
         }
       } catch (e) {
-        // Silently ignore polling errors
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          this.setOfflineStatus(true, true);
+        }
       }
     }, 2000);
   }
@@ -589,7 +785,7 @@ class StateManager {
       }
       this.notify({ type: 'ROUTES_UPDATED', route: routeData });
 
-      // Persist description to localStorage so it never reverts to bundled defaults
+      // Persist description & schedule to localStorage so they never revert to bundled defaults
       if (routeData.id && routeData.description !== undefined) {
         try {
           const stored = JSON.parse(localStorage.getItem('nellai_route_descriptions') || '{}');
@@ -597,9 +793,20 @@ class StateManager {
           localStorage.setItem('nellai_route_descriptions', JSON.stringify(stored));
         } catch (_) {}
       }
-      // Ensure first stop stores _routeDescription into Supabase JSONB
+      if (routeData.id && routeData.schedule) {
+        try {
+          const storedSched = JSON.parse(localStorage.getItem('nellai_route_schedules') || '{}');
+          storedSched[routeData.id] = routeData.schedule;
+          localStorage.setItem('nellai_route_schedules', JSON.stringify(storedSched));
+        } catch (_) {}
+      }
+      this.saveOfflineSnapshot('save-route');
+      // Ensure first stop stores _routeDescription & _routeSchedule into Supabase JSONB
       if (Array.isArray(routeData.stops) && routeData.stops.length > 0) {
         routeData.stops[0]._routeDescription = routeData.description || '';
+        if (routeData.schedule) {
+          routeData.stops[0]._routeSchedule = routeData.schedule;
+        }
       }
 
       // 2. Direct Supabase save if connected in browser

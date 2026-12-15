@@ -321,6 +321,9 @@ class AdminController {
           <td>${isOnline ? `<span class="status-pill green" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Live</span>` : `<span class="status-pill red" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Offline</span>`}</td>
           <td>
             <div style="display: flex; gap: 0.4rem;">
+              <button class="btn btn-xs btn-outline" onclick="passengerTools && passengerTools.openQrPosterModal('bus', '${bus.id}')" title="View Bus QR Sticker">
+                <i data-lucide="qr-code"></i>
+              </button>
               <button class="btn btn-xs btn-outline" onclick="admin.editBus('${bus.id}')" title="Edit Bus">
                 <i data-lucide="edit"></i>
               </button>
@@ -615,6 +618,14 @@ class AdminController {
     document.getElementById('routeFormName').value = '';
     document.getElementById('routeFormDescription').value = '';
     document.getElementById('routeFormColor').value = '#3B82F6';
+    const firstEl = document.getElementById('routeFormFirstBus');
+    const lastEl = document.getElementById('routeFormLastBus');
+    const freqEl = document.getElementById('routeFormFrequency');
+    const daysEl = document.getElementById('routeFormDays');
+    if (firstEl) firstEl.value = '05:30';
+    if (lastEl) lastEl.value = '22:00';
+    if (freqEl) freqEl.value = '20';
+    if (daysEl) daysEl.value = 'Daily';
     document.getElementById('routeModal').classList.add('active');
     if (window.lucide) lucide.createIcons();
   }
@@ -630,6 +641,11 @@ class AdminController {
     const name = document.getElementById('routeFormName').value.trim();
     const description = document.getElementById('routeFormDescription').value.trim();
     const color = document.getElementById('routeFormColor').value;
+    const firstBus = (document.getElementById('routeFormFirstBus') || {}).value || '05:30';
+    const lastBus = (document.getElementById('routeFormLastBus') || {}).value || '22:00';
+    const frequencyMins = Math.max(5, parseInt((document.getElementById('routeFormFrequency') || {}).value || '20', 10) || 20);
+    const operatingDays = (document.getElementById('routeFormDays') || {}).value || 'Daily';
+    const schedule = { firstBus, lastBus, frequencyMins, operatingDays };
 
     let route = id ? window.appState.getRouteById(id) : null;
     
@@ -639,8 +655,10 @@ class AdminController {
       route.name = name;
       route.description = description;
       route.color = color;
+      route.schedule = schedule;
       if (Array.isArray(route.stops) && route.stops.length > 0) {
         route.stops[0]._routeDescription = description;
+        route.stops[0]._routeSchedule = schedule;
       }
       window.app.showToast(`Route ${name} updated!`, 'success');
     } else {
@@ -650,6 +668,7 @@ class AdminController {
         code,
         name,
         description,
+        schedule,
         color,
         stops: []
       };
@@ -1195,6 +1214,7 @@ renderRouteCards() {
               <span class="${running > 0 ? 'text-emerald' : 'text-muted'}">
                 <i data-lucide="activity" style="width:12px;height:12px;"></i> ${running} Running
               </span>
+              ${window.ScheduleHelper ? `<span><i data-lucide="clock" style="width:12px;height:12px;"></i> ${window.ScheduleHelper.formatTime12h(window.ScheduleHelper.getSchedule(route).firstBus)} – ${window.ScheduleHelper.formatTime12h(window.ScheduleHelper.getSchedule(route).lastBus)} (${window.ScheduleHelper.getSchedule(route).frequencyMins}m)</span>` : ''}
             </div>
           </div>
           <div class="route-card-arrow">
@@ -1280,6 +1300,10 @@ editRoute(routeId) {
   const route = window.appState.getRouteById(routeId);
   if (!route) return;
 
+  const sched = window.ScheduleHelper
+    ? window.ScheduleHelper.getSchedule(route)
+    : (route.schedule || { firstBus: '05:30', lastBus: '22:00', frequencyMins: 20, operatingDays: 'Daily' });
+
   document.getElementById('routeModalTitle').innerHTML = `<i data-lucide="edit"></i> Edit Route ${route.code}`;
   document.getElementById('routeFormSubmitBtn').textContent = 'Save Changes';
   document.getElementById('routeFormId').value = route.id;
@@ -1287,6 +1311,14 @@ editRoute(routeId) {
   document.getElementById('routeFormName').value = route.name;
   document.getElementById('routeFormDescription').value = route.description || '';
   document.getElementById('routeFormColor').value = route.color || '#3B82F6';
+  const firstEl = document.getElementById('routeFormFirstBus');
+  const lastEl = document.getElementById('routeFormLastBus');
+  const freqEl = document.getElementById('routeFormFrequency');
+  const daysEl = document.getElementById('routeFormDays');
+  if (firstEl) firstEl.value = sched.firstBus || '05:30';
+  if (lastEl) lastEl.value = sched.lastBus || '22:00';
+  if (freqEl) freqEl.value = String(sched.frequencyMins || 20);
+  if (daysEl) daysEl.value = sched.operatingDays || 'Daily';
   document.getElementById('routeModal').classList.add('active');
   if (window.lucide) lucide.createIcons();
 }
@@ -1893,6 +1925,9 @@ selectRouteForStops(routeId) {
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.4rem;">
+              <button class="btn btn-xs btn-outline" onclick="passengerTools && passengerTools.openQrPosterModal('stop', '${this.escapeHtml(stop.name)}')" title="Stop QR Poster">
+                <i data-lucide="qr-code" style="width:12px;height:12px;"></i>
+              </button>
               <button class="btn btn-xs btn-outline" onclick="admin.editStop('${routeId}', '${stop.id}')" title="Edit Stop">
                 <i data-lucide="edit" style="width:12px;height:12px;"></i>
               </button>

@@ -183,6 +183,21 @@ function saveData() {
   }
 }
 
+// Helper: Normalize route record (extracts embedded description & schedule metadata safely)
+function normalizeRouteRecord(remoteRoute, local) {
+  const firstStop = (remoteRoute.stops && remoteRoute.stops[0]) || null;
+  const embeddedDesc = firstStop && firstStop._routeDescription !== undefined ? firstStop._routeDescription : undefined;
+  const embeddedSchedule = firstStop && firstStop._routeSchedule ? firstStop._routeSchedule : undefined;
+  return {
+    ...remoteRoute,
+    description: embeddedDesc !== undefined
+      ? embeddedDesc
+      : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')),
+    schedule: embeddedSchedule || remoteRoute.schedule || (local ? local.schedule : null) || null,
+    fareMatrix: remoteRoute.fareMatrix || remoteRoute.fare_matrix || (local ? local.fareMatrix : null) || {}
+  };
+}
+
 // Refresh data from Supabase Cloud
 async function syncFromSupabase() {
   if (!supabase) return;
@@ -196,13 +211,7 @@ async function syncFromSupabase() {
     if (!routesRes.error && Array.isArray(routesRes.data)) {
       db.routes = routesRes.data.map(remoteRoute => {
         const local = db.routes.find(r => r.id === remoteRoute.id);
-        return {
-          ...remoteRoute,
-          description: (remoteRoute.stops && remoteRoute.stops[0] && remoteRoute.stops[0]._routeDescription !== undefined)
-            ? remoteRoute.stops[0]._routeDescription
-            : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')),
-          fareMatrix: remoteRoute.fareMatrix || remoteRoute.fare_matrix || (local ? local.fareMatrix : null) || {}
-        };
+        return normalizeRouteRecord(remoteRoute, local);
       });
     }
     if (!busesRes.error && Array.isArray(busesRes.data)) {
@@ -353,13 +362,7 @@ app.get('/api/routes', async (req, res) => {
       if (!error && Array.isArray(data)) {
         db.routes = data.map(remoteRoute => {
           const local = db.routes.find(lr => lr.id === remoteRoute.id);
-          return {
-            ...remoteRoute,
-            description: (remoteRoute.stops && remoteRoute.stops[0] && remoteRoute.stops[0]._routeDescription !== undefined)
-            ? remoteRoute.stops[0]._routeDescription
-            : (remoteRoute.description !== undefined ? remoteRoute.description : (local ? local.description : '')),
-            fareMatrix: remoteRoute.fareMatrix || remoteRoute.fare_matrix || (local ? local.fareMatrix : null) || {}
-          };
+          return normalizeRouteRecord(remoteRoute, local);
         });
       }
     } catch (e) {}
@@ -373,8 +376,13 @@ app.post('/api/routes', async (req, res) => {
   if (!routeData.id) {
     routeData.id = 'route-' + Math.floor(10 + Math.random() * 90);
   }
-  if (Array.isArray(routeData.stops) && routeData.stops.length > 0 && routeData.description !== undefined) {
-    routeData.stops[0]._routeDescription = routeData.description;
+  if (Array.isArray(routeData.stops) && routeData.stops.length > 0) {
+    if (routeData.description !== undefined) {
+      routeData.stops[0]._routeDescription = routeData.description;
+    }
+    if (routeData.schedule) {
+      routeData.stops[0]._routeSchedule = routeData.schedule;
+    }
   }
 
   if (supabase) {

@@ -211,8 +211,11 @@
               if (freshRoute && freshRoute.id) {
                 const idx = window.appState.routes.findIndex(r => r.id === freshRoute.id);
                 let storedDescs = {};
+                let storedSchedules = {};
                 try { storedDescs = JSON.parse(localStorage.getItem('nellai_route_descriptions') || '{}'); } catch (_) {}
-                const existingDesc = idx >= 0 ? window.appState.routes[idx].description : '';
+                try { storedSchedules = JSON.parse(localStorage.getItem('nellai_route_schedules') || '{}'); } catch (_) {}
+                const existingRoute = idx >= 0 ? window.appState.routes[idx] : null;
+                const existingDesc = existingRoute ? existingRoute.description : '';
                 const descFromStops = (freshRoute.stops && freshRoute.stops[0] && freshRoute.stops[0]._routeDescription !== undefined)
                   ? freshRoute.stops[0]._routeDescription
                   : null;
@@ -223,14 +226,22 @@
                       : (freshRoute.description !== undefined ? freshRoute.description : existingDesc));
                 freshRoute.description = resolvedDesc;
 
+                const schedFromStops = (freshRoute.stops && freshRoute.stops[0] && freshRoute.stops[0]._routeSchedule)
+                  ? freshRoute.stops[0]._routeSchedule
+                  : null;
+                freshRoute.schedule = schedFromStops || storedSchedules[freshRoute.id] || freshRoute.schedule || (existingRoute ? existingRoute.schedule : null) || null;
+
                 if (idx >= 0) {
-                  const existingMatrix = window.appState.routes[idx].fareMatrix;
+                  const existingMatrix = existingRoute.fareMatrix;
                   if (!freshRoute.fareMatrix && !freshRoute.fare_matrix && existingMatrix) {
                     freshRoute.fareMatrix = existingMatrix;
                   }
                   window.appState.routes[idx] = freshRoute;
                 } else {
                   window.appState.routes.push(freshRoute);
+                }
+                if (typeof window.appState.saveOfflineSnapshot === 'function') {
+                  window.appState.saveOfflineSnapshot('realtime');
                 }
                 window.appState.notify({ type: 'ROUTES_UPDATED', route: freshRoute });
               }

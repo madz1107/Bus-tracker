@@ -110,6 +110,15 @@ class WhereIsMyBusController {
     const wimbHudStats = document.getElementById('wimbHudStats');
 
     const isOnline = Boolean(bus.isTripActive && (bus.status === 'Running' || bus.status === 'Stopped'));
+    const isTa = window.I18n && window.I18n.getLanguage() === 'ta';
+    this.currentRouteId = route.id;
+
+    const offlineSchedEl = document.getElementById('wimbOfflineScheduleBox');
+    if (offlineSchedEl) {
+      offlineSchedEl.innerHTML = (!isOnline && window.ScheduleHelper)
+        ? window.ScheduleHelper.renderInlineCard(route, 0, isTa)
+        : '';
+    }
 
     if (wimbLiveContent && wimbOfflineMessage) {
       if (isOnline) {

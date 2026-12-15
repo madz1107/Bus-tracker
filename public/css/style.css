@@ -1108,12 +1108,21 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   overflow: hidden;
 }
 
-.btn-find-nearest-stop {
-  position: absolute;
-  top: 1.5rem;
-  right: 1.5rem;
-  background: var(--white);
+.passenger-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  position: relative;
   z-index: 10;
+}
+
+.passenger-hero-actions .hero-action-btn {
+  background: var(--white);
+  font-weight: 700;
+  border-radius: var(--radius-md);
 }
 
 .passenger-hero::after {
@@ -3852,10 +3861,15 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 @media (max-width: 768px) {
-  .btn-find-nearest-stop {
-    position: static;
+  .passenger-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .passenger-hero-actions .hero-action-btn {
     width: 100%;
-    margin-bottom: 0.85rem;
+    justify-content: center;
   }
 }
 
@@ -6171,5 +6185,377 @@ body.female-mode .passenger-mode-tab.active {
   .pwa-install-btn,
   .pwa-login-install-banner {
     display: none !important;
+  }
+}
+
+/* ======================================================== */
+/* Scheduled Timetable, QR Scanner & Offline Mode Styles    */
+/* ======================================================== */
+.schedule-inline-box {
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  margin: 0.55rem 0 0.75rem;
+}
+
+.schedule-inline-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.schedule-next-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.schedule-view-btn {
+  font-size: 0.74rem;
+  padding: 3px 8px;
+}
+
+.schedule-inline-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+.timetable-next-banner {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.timetable-next-banner.ended {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.timetable-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+}
+
+.timetable-kpi-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timetable-kpi-box .lbl {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.timetable-kpi-box .val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.timetable-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 0.45rem;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+
+.timetable-slot-chip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.42rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.timetable-slot-chip.past-slot {
+  background: #f8fafc;
+  color: #94a3b8;
+  border-color: #e2e8f0;
+  font-weight: 500;
+}
+
+.timetable-slot-chip.next-slot {
+  background: #ecfdf5;
+  border: 2px solid #10b981;
+  color: #065f46;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.slot-next-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: #10b981;
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+}
+
+/* QR Code Scanner & Poster */
+.qr-viewfinder-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 280px;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-video-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-scan-frame {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 3px solid rgba(59, 130, 246, 0.9);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.qr-scan-laser {
+  width: 100%;
+  height: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: qrLaserScan 2s ease-in-out infinite;
+}
+
+@keyframes qrLaserScan {
+  0%, 100% { transform: translateY(12px); }
+  50% { transform: translateY(164px); }
+}
+
+.qr-camera-fallback {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.45;
+}
+
+.qr-status-banner {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.qr-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.qr-manual-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.qr-manual-form input {
+  flex: 1;
+}
+
+.qr-poster-card {
+  margin-top: 1rem;
+  padding: 1.15rem;
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.qr-poster-brand {
+  display: inline-block;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
+}
+
+.qr-poster-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.qr-poster-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin: 0.2rem 0 0.75rem;
+}
+
+.qr-poster-canvas {
+  max-width: 210px;
+  height: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.qr-poster-url {
+  margin-top: 0.55rem;
+  font-size: 0.7rem;
+  color: #64748b;
+  word-break: break-all;
+}
+
+/* Offline Mode Banner & Cached Fare Table */
+.offline-status-banner {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #f59e0b;
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.offline-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.offline-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f59e0b;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.offline-banner-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.offline-banner-desc {
+  font-size: 0.78rem;
+  color: #78350f;
+}
+
+.offline-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.offline-stat-pill {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.offline-stat-pill .lbl {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.offline-stat-pill .val {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.offline-fare-header-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #334155;
+  margin-bottom: 0.55rem;
+}
+
+.offline-fare-table th,
+.offline-fare-table td {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .timetable-kpi-grid,
+  .offline-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qr-actions-bar > * {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
