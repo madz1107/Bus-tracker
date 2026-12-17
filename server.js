@@ -231,8 +231,21 @@ async function syncFromSupabase() {
 loadData();
 syncFromSupabase();
 
-// Serve Static Frontend Assets
-app.use(express.static(publicDir));
+// Serve Static Frontend Assets with strict revalidation on HTML, CSS, JS, and sw.js
+// so Phone and Laptop always receive the identical latest deployed version
+app.use(express.static(publicDir, {
+  setHeaders: (res, filePath) => {
+    const ext = path.extname(filePath).toLowerCase();
+    const base = path.basename(filePath).toLowerCase();
+    if (base === 'sw.js' || ext === '.html' || ext === '.css' || ext === '.js' || ext === '.json') {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    } else {
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+  }
+}));
 
 // ==========================================
 // REST API ENDPOINTS
@@ -791,8 +804,11 @@ app.post('/api/favorites', async (req, res) => {
   res.json({ success: true, favorite: favData });
 });
 
-// Fallback route: serve index.html for SPA
+// Fallback route: serve index.html for SPA with no-store cache header
 app.get('*', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 

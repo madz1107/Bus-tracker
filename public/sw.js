@@ -1,12 +1,13 @@
 /**
  * Nellai72 City Bus Live Tracking - Service Worker
  * Strategy:
- *  - Core app shell: Stale-While-Revalidate / Precache
- *  - HTML navigation: Network-First with cache fallback
- *  - Real-time APIs (/api/*, Supabase, Socket.IO): Network-First (Never stale live bus data)
+ *  - Real-time APIs (/api/*, Supabase, Firebase, Socket.IO): Network-Only (Never stale live bus data)
+ *  - HTML navigation & same-origin App Shell (/css/*, /js/*, manifest*.json):
+ *      Network-First (guarantees Phone & Laptop always receive the exact same latest version)
+ *  - Images / Icons / Third-party CDN static files: Stale-While-Revalidate
  */
 
-const CACHE_NAME = 'nellai72-pwa-v1.0.8';
+const CACHE_NAME = 'nellai72-pwa-v1.2.0';
 
 const PRECACHE_ASSETS = [
   '/',
@@ -45,7 +46,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// Activate Event: Clean up legacy caches & claim clients
+// Activate Event: Clean up all legacy caches & claim clients immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -65,12 +66,12 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
 
-  // Skip non-GET requests and browser extensions
+  // Skip non-GET requests and non-HTTP schemes
   if (req.method !== 'GET' || !url.protocol.startsWith('http')) {
     return;
   }
 
-  // 1. REALTIME & API TRAFFIC: Always Network First (never serve stale GPS or route data)
+  // 1. REALTIME & API TRAFFIC: Always Network (never serve stale GPS or route data)
   if (
     url.pathname.startsWith('/api/') ||
     url.hostname.includes('supabase.co') ||
@@ -79,7 +80,6 @@ self.addEventListener('fetch', (event) => {
   ) {
     event.respondWith(
       fetch(req).catch(() => {
-        // Return offline JSON error for API requests if completely offline
         return new Response(JSON.stringify({ offline: true, error: 'Network offline' }), {
           headers: { 'Content-Type': 'application/json' }
         });
@@ -88,7 +88,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML Navigation requests: Network first, fallback to cached App Shell
+  // 2. HTML Navigation requests: Network-first so mobile & desktop always load latest HTML
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -100,15 +100,42 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match(req);
+          const cached = await caches.match(req, { ignoreSearch: true });
           if (cached) return cached;
-          return caches.match('/index.html') || caches.match('/');
+          return (await caches.match('/index.html')) || (await caches.match('/'));
         })
     );
     return;
   }
 
-  // 3. Static Assets (JS, CSS, Images, Fonts): Stale-While-Revalidate
+  // 3. Same-origin CSS, JS & Manifests: Network-First with cache-bust revalidation
+  const isSameOrigin = url.origin === self.location.origin;
+  const isAppAsset = isSameOrigin && (
+    url.pathname.startsWith('/css/') ||
+    url.pathname.startsWith('/js/') ||
+    url.pathname.endsWith('.json') ||
+    url.pathname === '/sw.js'
+  );
+
+  if (isAppAsset) {
+    event.respondWith(
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cached = await caches.match(req, { ignoreSearch: true });
+          return cached || new Response('', { status: 504 });
+        })
+    );
+    return;
+  }
+
+  // 4. Images, Icons & Third-Party CDN Assets: Stale-While-Revalidate
   event.respondWith(
     caches.match(req).then((cachedResponse) => {
       const fetchPromise = fetch(req)
@@ -119,10 +146,9 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => null);
+        .catch(() => cachedResponse || null);
 
       return cachedResponse || fetchPromise;
     })
   );
 });
-

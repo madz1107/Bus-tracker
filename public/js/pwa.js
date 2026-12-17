@@ -59,12 +59,33 @@ class PWAManager {
   registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || refreshing) return;
+          try {
+            const lastReload = Number(sessionStorage.getItem('nellai_sw_reloaded_at') || 0);
+            if (Date.now() - lastReload < 10000) return;
+            sessionStorage.setItem('nellai_sw_reloaded_at', String(Date.now()));
+          } catch (_) {}
+          refreshing = true;
+          window.location.reload();
+        });
+
         navigator.serviceWorker
-          .register('/sw.js')
+          .register('/sw.js', { updateViaCache: 'none' })
           .then((reg) => {
             console.log('✅ Nellai72 Service Worker registered successfully (scope: ' + reg.scope + ')');
-            
-            // Auto check for updates
+            reg.update().catch(() => {});
+
+            // Re-check for new deployments when user returns to app on mobile or laptop
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') {
+                reg.update().catch(() => {});
+              }
+            });
+
             reg.onupdatefound = () => {
               const installingWorker = reg.installing;
               if (installingWorker) {
