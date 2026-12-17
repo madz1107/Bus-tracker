@@ -3762,12 +3762,12 @@ html[data-portal-lock] .login-portal-badge {
   margin-bottom: clamp(1rem, 2.5vw, 2rem);
 }
 
-/* Manage Routes Grid */
+/* Manage Routes Vertical List */
 .admin-routes-grid,
 .admin-route-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 275px), 1fr));
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
   margin-bottom: 1.5rem;
 }
 
@@ -3778,10 +3778,13 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 .admin-route-card {
+  position: relative;
   background: var(--white);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
   display: flex;
+  align-items: center;
+  padding-left: 8px;
   overflow: hidden;
   cursor: pointer;
   transition: all 0.2s;
@@ -3795,13 +3798,17 @@ html[data-portal-lock] .login-portal-badge {
 }
 
 .route-card-color-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
   width: 8px;
-  flex-shrink: 0;
 }
 
 .route-card-body {
-  padding: 1.25rem;
-  flex-grow: 1;
+  padding: 1.05rem 1.25rem;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .route-card-badge {
@@ -3810,29 +3817,40 @@ html[data-portal-lock] .login-portal-badge {
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 800;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .route-card-name {
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--slate-900);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 
 .route-card-meta {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.15rem;
   font-size: 0.8rem;
   color: var(--slate-500);
   font-weight: 600;
 }
 
+.route-card-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
 .route-card-arrow {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
   padding: 0 1rem;
-  color: var(--slate-300);
+  color: var(--slate-400);
 }
 
 /* Manage Stops Layout */
@@ -4190,6 +4208,22 @@ html[data-portal-lock] .login-portal-badge {
     flex-wrap: wrap;
     gap: 0.6rem;
     padding: 0.75rem;
+  }
+
+  .admin-route-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .route-card-body {
+    padding: 0.95rem 1rem 0.75rem;
+  }
+
+  .route-card-arrow {
+    justify-content: flex-end;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--slate-100);
+    background: #f8fafc;
   }
 
   .floating-alarm-widget {

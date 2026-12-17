@@ -1215,13 +1215,13 @@ renderRouteCards() {
             </div>
           </div>
           <div class="route-card-arrow">
-            <button class="btn btn-xs btn-outline" style="margin-right: 6px;" onclick="event.stopPropagation(); admin.createReturnRoute('${route.id}')" title="Create Return Route">
+            <button class="btn btn-xs btn-outline" onclick="event.stopPropagation(); admin.createReturnRoute('${route.id}')" title="Create Return Route">
               <i data-lucide="git-commit" style="width: 14px; height: 14px;"></i>
             </button>
-            <button class="btn btn-xs btn-outline" style="margin-right: 6px;" onclick="event.stopPropagation(); admin.editRoute('${route.id}')" title="Edit Route">
+            <button class="btn btn-xs btn-outline" onclick="event.stopPropagation(); admin.editRoute('${route.id}')" title="Edit Route">
               <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
             </button>
-            <button class="btn btn-xs btn-danger" style="margin-right: 8px;" onclick="event.stopPropagation(); admin.deleteRoute('${route.id}')" title="Delete Route">
+            <button class="btn btn-xs btn-danger" onclick="event.stopPropagation(); admin.deleteRoute('${route.id}')" title="Delete Route">
               <i data-lucide="trash" style="width: 14px; height: 14px;"></i>
             </button>
             <i data-lucide="chevron-right"></i>
