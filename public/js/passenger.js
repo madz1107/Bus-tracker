@@ -281,6 +281,23 @@ class PassengerController {
     return { direct: [], connecting: connectingMatches };
   }
 
+  getLegBusNumberLabel(route, activeBuses = null) {
+    if (!route) return '';
+    const allForRoute = (window.appState && typeof window.appState.getBusesForRoute === 'function')
+      ? (window.appState.getBusesForRoute(route.id) || [])
+      : [];
+    const sourceList = (Array.isArray(activeBuses) && activeBuses.length > 0) ? activeBuses : allForRoute;
+    const uniqueNums = [];
+    sourceList.forEach((b) => {
+      const num = b && b.busNumber ? String(b.busNumber).trim() : '';
+      if (num && !uniqueNums.includes(num)) uniqueNums.push(num);
+    });
+    if (uniqueNums.length > 0) {
+      return uniqueNums.join(' / ');
+    }
+    return route.code ? String(route.code).trim() : '';
+  }
+
   populateRoutesTable() {
     const tbody = document.getElementById('passengerRoutesTableBody');
     if (!tbody) return;
@@ -1308,6 +1325,9 @@ class PassengerController {
         ? (isTa ? 'வெற்றிப் பயணம் : இலவசம்' : 'Vetri Payanam : Free')
         : `₹${best.totalFare}`;
 
+      const leg1BusLabel = this.getLegBusNumberLabel(best.leg1.route, leg1Buses);
+      const leg2BusLabel = this.getLegBusNumberLabel(best.leg2.route, leg2Buses);
+
       const cardBadgeText = isTa ? 'இணைப்புப் பயணம் (2 பேருந்துகள்)' : '2-Bus Connecting Journey';
       const changeBusTitle = isTa ? `${interchangeDisp} நிறுத்தத்தில் பேருந்து மாறவும்` : `Transfer at ${interchangeDisp}`;
       const changeBusSubtitle = isTa
@@ -1315,17 +1335,17 @@ class PassengerController {
         : 'No direct bus available between these two stops. You can easily travel with 1 transfer:';
       const totalFareLabel = isTa ? 'மொத்தக் கட்டணம்' : 'Total Fare';
       const stopsWord = isTa ? 'நிறுத்தங்கள்' : 'stops';
-      const bus1Word = isTa ? 'பேருந்து 1' : 'Bus 1';
-      const bus2Word = isTa ? 'பேருந்து 2' : 'Bus 2';
+      const bus1Word = isTa ? `பேருந்து ${leg1BusLabel}` : `Bus ${leg1BusLabel}`;
+      const bus2Word = isTa ? `பேருந்து ${leg2BusLabel}` : `Bus ${leg2BusLabel}`;
       const boardWord = isTa ? 'ஏறும் இடம்' : 'Board at';
       const deboardWord = isTa ? 'இறங்கும் இடம்' : 'Deboard at';
       const fareWord = isTa ? 'கட்டணம்' : 'Fare';
       const liveWord = isTa ? 'செயலில்' : 'live';
-      const trackBus1Btn = isTa ? 'பேருந்து 1 முன்னுரிமை' : 'Track Bus 1';
-      const trackBus2Btn = isTa ? 'பேருந்து 2 முன்னுரிமை' : 'Track Bus 2';
+      const trackBus1Btn = isTa ? `பேருந்து ${leg1BusLabel} முன்னுரிமை` : `Track Bus ${leg1BusLabel}`;
+      const trackBus2Btn = isTa ? `பேருந்து ${leg2BusLabel} முன்னுரிமை` : `Track Bus ${leg2BusLabel}`;
       const transferPrompt = isTa
-        ? `⇄ ${interchangeDisp} நிறுத்தத்தில் இறங்கி பேருந்து 2-க்கு மாறவும்`
-        : `⇄ Transfer at ${interchangeDisp} (Switch to Bus 2)`;
+        ? `⇄ ${interchangeDisp} நிறுத்தத்தில் இறங்கி பேருந்து ${leg2BusLabel}-க்கு மாறவும்`
+        : `⇄ Transfer at ${interchangeDisp} (Switch to Bus ${leg2BusLabel})`;
 
       container.innerHTML = `
         <div class="transfer-journey-card">
@@ -1474,17 +1494,18 @@ class PassengerController {
     const toDisp = window.I18n ? window.I18n.getStopName(leg.toStop.name) : leg.toStop.name;
     const routeDisplayName = window.I18n ? window.I18n.getRouteName(leg.route.name) : leg.route.name;
 
+    const routeBuses = window.appState.getBusesForRoute(leg.route.id) || [];
+    const activeBuses = routeBuses.filter(b => Boolean(b.isTripActive && (b.status === 'Running' || b.status === 'Stopped')));
+    const offlineBuses = routeBuses.filter(b => !activeBuses.some(ab => ab.id === b.id));
+    const legBusLabel = this.getLegBusNumberLabel(leg.route, activeBuses);
+
     const headerTitle = isTa
-      ? `பேருந்து ${legNum} வருகை முன்னுரிமை (${leg.route.code} - ${routeDisplayName})`
-      : `Bus ${legNum} Live Arrival Priority (${leg.route.code} - ${routeDisplayName})`;
+      ? `பேருந்து ${legBusLabel} வருகை முன்னுரிமை (${leg.route.code} - ${routeDisplayName})`
+      : `Bus ${legBusLabel} Live Arrival Priority (${leg.route.code} - ${routeDisplayName})`;
     const segmentSub = isTa
       ? `புறப்படும் இடம்: <strong>${fromDisp}</strong> ➔ இறங்கும் இடம்: <strong>${toDisp}</strong>`
       : `Boarding at <strong>${fromDisp}</strong> ➔ Deboarding at <strong>${toDisp}</strong>`;
     const closeBtnText = isTa ? 'மூடு' : 'Close';
-
-    const routeBuses = window.appState.getBusesForRoute(leg.route.id) || [];
-    const activeBuses = routeBuses.filter(b => Boolean(b.isTripActive && (b.status === 'Running' || b.status === 'Stopped')));
-    const offlineBuses = routeBuses.filter(b => !activeBuses.some(ab => ab.id === b.id));
 
     let cardsHtml = '';
     if (activeBuses.length > 0) {
@@ -1535,7 +1556,7 @@ class PassengerController {
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="badge" style="background: ${legNum === 1 ? '#3b82f6' : '#8b5cf6'}; color: white; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px;">
-                ${isTa ? `பேருந்து ${legNum}` : `BUS ${legNum}`}
+                ${isTa ? `பேருந்து ${legBusLabel}` : `BUS ${legBusLabel}`}
               </span>
               <strong style="color: #0f172a; font-size: 1rem;">${headerTitle}</strong>
             </div>
