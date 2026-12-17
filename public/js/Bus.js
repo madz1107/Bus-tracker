@@ -81,7 +81,7 @@ class BusController {
       const nameEl = document.getElementById('condNameDisplay');
       if (nameEl) nameEl.textContent = user.name;
       const roleEl = document.getElementById('condRoleDisplay');
-      if (roleEl) roleEl.textContent = `DUTY DRIVER • ID: ${(user.id || '').toUpperCase()}`;
+      if (roleEl) roleEl.textContent = 'DUTY DRIVER / CONDUCTOR';
     }
 
     const bus = this.getBus();
