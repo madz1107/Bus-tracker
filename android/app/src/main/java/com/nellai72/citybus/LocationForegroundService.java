@@ -51,8 +51,15 @@ public class LocationForegroundService extends Service {
 
     private PowerManager.WakeLock wakeLock;
     private ExecutorService networkExecutor;
+    private Handler heartbeatHandler;
+    private Runnable heartbeatRunnable;
     private String currentBusId = "BUS-1";
-    private boolean isTracking = false;
+    private volatile boolean isTracking = false;
+    private volatile boolean hasLastLocation = false;
+    private volatile double lastLat = 0.0;
+    private volatile double lastLng = 0.0;
+    private volatile float lastBearing = 0f;
+    private volatile long lastSentAtMs = 0L;
 
     @Override
     public void onCreate() {
@@ -60,6 +67,26 @@ public class LocationForegroundService extends Service {
         networkExecutor = Executors.newSingleThreadExecutor();
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        heartbeatHandler = new Handler(Looper.getMainLooper());
+        heartbeatRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (!isTracking) return;
+                long now = System.currentTimeMillis();
+                if (hasLastLocation && (now - lastSentAtMs >= 5000L)) {
+                    if (networkExecutor != null && !networkExecutor.isShutdown()) {
+                        final double hLat = lastLat;
+                        final double hLng = lastLng;
+                        final float hBearing = lastBearing;
+                        lastSentAtMs = now;
+                        networkExecutor.execute(() -> sendLocationToSupabase(hLat, hLng, 0f, hBearing));
+                    }
+                }
+                if (heartbeatHandler != null && isTracking) {
+                    heartbeatHandler.postDelayed(this, 5000L);
+                }
+            }
+        };
 
         PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (powerManager != null) {
@@ -148,6 +175,11 @@ public class LocationForegroundService extends Service {
     private void startTracking() {
         if (isTracking) return;
         isTracking = true;
+        lastSentAtMs = System.currentTimeMillis();
+        if (heartbeatHandler != null && heartbeatRunnable != null) {
+            heartbeatHandler.removeCallbacks(heartbeatRunnable);
+            heartbeatHandler.postDelayed(heartbeatRunnable, 5000L);
+        }
 
         if (networkExecutor == null || networkExecutor.isShutdown()) {
             networkExecutor = Executors.newSingleThreadExecutor();
@@ -200,6 +232,10 @@ public class LocationForegroundService extends Service {
     private void stopTracking() {
         if (!isTracking) return;
         isTracking = false;
+        hasLastLocation = false;
+        if (heartbeatHandler != null && heartbeatRunnable != null) {
+            heartbeatHandler.removeCallbacks(heartbeatRunnable);
+        }
 
         if (fusedLocationClient != null && locationCallback != null) {
             try { fusedLocationClient.removeLocationUpdates(locationCallback); } catch (Exception ignored) {}
@@ -238,6 +274,12 @@ public class LocationForegroundService extends Service {
         float speedKmh = Math.round(location.hasSpeed() ? location.getSpeed() * 3.6f : 0);
         float bearing = location.hasBearing() ? location.getBearing() : 0;
 
+        lastLat = lat;
+        lastLng = lng;
+        lastBearing = bearing;
+        hasLastLocation = true;
+        lastSentAtMs = System.currentTimeMillis();
+
         // 1. Notify web app if alive
         BackgroundLocationPlugin.notifyLocation(lat, lng, speedKmh, bearing);
 
@@ -249,13 +291,15 @@ public class LocationForegroundService extends Service {
 
     private void sendLocationToSupabase(double lat, double lng, float speed, float bearing) {
         try {
+            lastSentAtMs = System.currentTimeMillis();
             String isoTimestamp = getIsoTimestamp();
+            String statusVal = speed > 2 ? "Running" : "Stopped";
             String jsonPayload = "{"
                 + "\"lat\":" + lat + ","
                 + "\"lng\":" + lng + ","
                 + "\"speed\":" + speed + ","
                 + "\"bearing\":" + bearing + ","
-                + "\"status\":\"Running\","
+                + "\"status\":\"" + statusVal + "\","
                 + "\"is_trip_active\":true,"
                 + "\"last_updated\":\"" + isoTimestamp + "\""
                 + "}";

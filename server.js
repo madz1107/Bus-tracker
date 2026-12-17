@@ -544,6 +544,8 @@ app.get('/api/buses', async (req, res) => {
       }
     } catch (e) {}
   }
+  res.setHeader('X-Server-Time', new Date().toISOString());
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.json(db.buses || []);
 });
 
@@ -593,9 +595,11 @@ app.post('/api/buses/:id/location', async (req, res) => {
   bus.lastUpdated = new Date().toISOString();
   saveData();
 
-  // Async sync to Supabase PostgreSQL & Realtime
+  // Await Supabase sync so serverless hosts (Vercel) never freeze before persisting last_updated
   if (supabase) {
-    supabase.from('buses').update(busToRow(bus)).eq('id', busId).then().catch(() => {});
+    try {
+      await supabase.from('buses').update(busToRow(bus)).eq('id', busId);
+    } catch (e) {}
   }
 
   res.json({ success: true, bus });
@@ -615,7 +619,9 @@ app.post('/api/buses/:id/crowd', async (req, res) => {
   saveData();
 
   if (supabase) {
-    supabase.from('buses').update({ crowd_level: bus.crowdLevel, last_updated: bus.lastUpdated }).eq('id', bus.id).then().catch(() => {});
+    try {
+      await supabase.from('buses').update({ crowd_level: bus.crowdLevel, last_updated: bus.lastUpdated }).eq('id', bus.id);
+    } catch (e) {}
   }
 
   res.json({ success: true, bus });
@@ -638,12 +644,14 @@ app.post('/api/buses/:id/trip', async (req, res) => {
   saveData();
 
   if (supabase) {
-    supabase.from('buses').update({
-      is_trip_active: bus.isTripActive,
-      status: bus.status,
-      speed: bus.speed,
-      last_updated: bus.lastUpdated
-    }).eq('id', bus.id).then().catch(() => {});
+    try {
+      await supabase.from('buses').update({
+        is_trip_active: bus.isTripActive,
+        status: bus.status,
+        speed: bus.speed,
+        last_updated: bus.lastUpdated
+      }).eq('id', bus.id);
+    } catch (e) {}
   }
 
   res.json({ success: true, bus });

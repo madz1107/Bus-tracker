@@ -39,7 +39,7 @@ class WhereIsMyBusController {
 
     // Freshness timer tick
     if (this.freshnessInterval) clearInterval(this.freshnessInterval);
-    this.freshnessInterval = setInterval(() => this.updateFreshnessTimer(), 2000);
+    this.freshnessInterval = setInterval(() => this.updateFreshnessTimer(), 1000);
   }
 
   populateBusSelector() {
@@ -603,11 +603,18 @@ class WhereIsMyBusController {
       return;
     }
 
-    const diffSeconds = Math.max(0, Math.floor((new Date() - new Date(bus.lastUpdated)) / 1000));
-    if (diffSeconds < 4) {
+    const updatedMs = new Date(bus.lastUpdated).getTime();
+    if (isNaN(updatedMs)) {
+      el.textContent = 'Live Connected';
+      return;
+    }
+
+    const correctedNowMs = Date.now() + (window.appState.serverClockOffsetMs || 0);
+    const diffSeconds = Math.max(0, Math.floor((correctedNowMs - updatedMs) / 1000));
+    if (diffSeconds < 6) {
       el.textContent = 'Updated Just Now 🟢';
       el.style.color = '#059669';
-    } else if (diffSeconds < 20) {
+    } else if (diffSeconds < 25) {
       el.textContent = `Updated ${diffSeconds}s ago 🟢`;
       el.style.color = '#059669';
     } else if (diffSeconds < 60) {

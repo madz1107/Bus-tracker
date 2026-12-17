@@ -10,12 +10,14 @@ class BusController {
     this.mapManager = null;
     this.lastPosition = null;
     this.lastPositionTime = null;
+    this.lastHeartbeatTime = 0;
     this.wakeLock = null;
     this.gpsWatchdogInterval = null;
     this.bgAudioEl = null;
     this.bgWorker = null;
     this.isChecklistOpen = false;
     this._isGpsQueryPending = false;
+    this._gpsQueryStartedAt = 0;
 
     // Setup screen resume / visibility handlers immediately
     this.setupVisibilityHandlers();
@@ -214,6 +216,10 @@ class BusController {
   startTrip() {
     this.isTripActive = true;
     this._hasExplicitTripState = true;
+    this._isGpsQueryPending = false;
+    this._gpsQueryStartedAt = 0;
+    this.lastPositionTime = Date.now();
+    this.lastHeartbeatTime = Date.now();
     try {
       localStorage.setItem('citybus_active_trip_' + this.busId, 'true');
     } catch (e) {}
@@ -286,6 +292,8 @@ class BusController {
   endTrip() {
     this.isTripActive = false;
     this._hasExplicitTripState = true;
+    this._isGpsQueryPending = false;
+    this.lastHeartbeatTime = 0;
     try {
       localStorage.removeItem('citybus_active_trip_' + this.busId);
     } catch (e) {}
@@ -728,6 +736,7 @@ class BusController {
       this.bgWorker.onmessage = (e) => {
         if (e.data === 'tick' && this.isTripActive) {
           this.queryHardwareGps();
+          this.sendHeartbeatIfNeeded();
         }
       };
 
@@ -754,8 +763,12 @@ class BusController {
    */
   queryHardwareGps() {
     if (!this.isTripActive || !navigator.geolocation) return;
-    if (this._isGpsQueryPending) return;
+    if (this._isGpsQueryPending) {
+      if (Date.now() - (this._gpsQueryStartedAt || 0) < 9000) return;
+      this._isGpsQueryPending = false;
+    }
     this._isGpsQueryPending = true;
+    this._gpsQueryStartedAt = Date.now();
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -763,15 +776,50 @@ class BusController {
         this.handlePositionUpdate(pos);
       },
       (err) => {
-        this._isGpsQueryPending = false;
-        console.debug('Direct GPS query notice:', err.message);
+        console.debug('High-accuracy GPS notice, trying standard lock:', err.message);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            this._isGpsQueryPending = false;
+            this.handlePositionUpdate(pos);
+          },
+          () => {
+            this._isGpsQueryPending = false;
+            this.sendHeartbeatIfNeeded();
+          },
+          {
+            enableHighAccuracy: false,
+            timeout: 4000,
+            maximumAge: 15000
+          }
+        );
       },
       {
         enableHighAccuracy: true,
-        timeout: 8000,
+        timeout: 5000,
         maximumAge: 3000
       }
     );
+  }
+
+  /**
+   * Sends a lightweight keep-alive heartbeat using last known coordinates when
+   * bus is stationary (0 km/h) or GPS hardware pauses updates.
+   */
+  sendHeartbeatIfNeeded() {
+    if (!this.isTripActive) return;
+    const now = Date.now();
+    const lastPosAge = this.lastPositionTime ? (now - this.lastPositionTime) : Infinity;
+    const lastBeatAge = this.lastHeartbeatTime ? (now - this.lastHeartbeatTime) : Infinity;
+    if (lastPosAge < 4500 || lastBeatAge < 4500) return;
+
+    const bus = this.getBus();
+    const lat = this.lastPosition ? this.lastPosition.lat : (bus && bus.lat != null ? bus.lat : null);
+    const lng = this.lastPosition ? this.lastPosition.lng : (bus && bus.lng != null ? bus.lng : null);
+    if (lat == null || lng == null) return;
+
+    this.lastHeartbeatTime = now;
+    const bearing = bus ? (bus.bearing || 0) : 0;
+    this.processNewCoordinates(lat, lng, 0, bearing);
   }
 
   /**
@@ -785,7 +833,10 @@ class BusController {
       const now = Date.now();
       const lastUpdateAge = this.lastPositionTime ? (now - this.lastPositionTime) : Infinity;
 
-      // If no GPS coordinate arrived in the last 6 seconds, ping the GPS hardware directly
+      // Keep stationary freshness alive and ping GPS hardware if stalled
+      if (lastUpdateAge > 4500) {
+        this.sendHeartbeatIfNeeded();
+      }
       if (lastUpdateAge > 6000) {
         this.queryHardwareGps();
 
@@ -810,6 +861,7 @@ class BusController {
   handlePositionUpdate(position) {
     if (!this.isTripActive || !position || !position.coords) return;
     this.lastPositionTime = Date.now();
+    this.lastHeartbeatTime = this.lastPositionTime;
     const { latitude, longitude, speed, heading } = position.coords;
     
     let calculatedSpeed = 0;

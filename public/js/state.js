@@ -10,6 +10,7 @@ class StateManager {
     this.selectedRouteId = null;
     this.selectedStopId = null;
     this.selectedBusId = null;
+    this.serverClockOffsetMs = 0;
     this.listeners = new Set();
     
     // Cross-tab Instant Sync Channel
@@ -31,6 +32,16 @@ class StateManager {
 
     // Initialize state
     this.init();
+  }
+
+  syncServerClock(res) {
+    if (!res || !res.headers) return;
+    const rawTime = res.headers.get('x-server-time') || res.headers.get('date');
+    if (!rawTime) return;
+    const serverMs = new Date(rawTime).getTime();
+    if (!isNaN(serverMs) && serverMs > 0) {
+      this.serverClockOffsetMs = serverMs - Date.now();
+    }
   }
 
   normalizeRouteData(remoteRoute, local = null, localDescs = null, localSchedules = null) {
@@ -158,8 +169,9 @@ class StateManager {
       try {
         pollCount++;
         // 1. Poll Buses (every 2s)
-        const res = await fetch('/api/buses');
+        const res = await fetch(`/api/buses?_t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
+          this.syncServerClock(res);
           const freshBuses = await res.json();
           if (Array.isArray(freshBuses)) {
             // If fleet count changed or IDs differ (e.g., bus added or deleted), sync immediately
@@ -269,6 +281,7 @@ class StateManager {
     try {
       const res = await fetch(`/api/buses?_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
+        this.syncServerClock(res);
         const freshBuses = await res.json();
         if (Array.isArray(freshBuses)) {
           let hasChange = false;
