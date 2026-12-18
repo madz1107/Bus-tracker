@@ -162,6 +162,44 @@ class StateManager {
    * Polls /api/buses every 3 seconds so passenger and admin maps always show
    * the conductor's actual GPS position (even from a different device/phone).
    */
+  /**
+   * Reconciles fresh polled bus state against local device trip ownership
+   * and recent manual offline transitions.
+   */
+  reconcilePolledBus(local, freshBus) {
+    if (!local || !freshBus) return;
+    // Trip State Protection: Only retain active trip if THIS client device is actively running conductor session
+    if (local.isTripActive && !freshBus.isTripActive) {
+      const isConductorActive = localStorage.getItem('citybus_active_trip_' + local.id) === 'true';
+      if (isConductorActive) {
+        freshBus.isTripActive = true;
+        freshBus.status = local.status || 'Running';
+      } else {
+        freshBus.isTripActive = false;
+        freshBus.status = 'Offline';
+        freshBus.speed = 0;
+      }
+    }
+    // Grace window for recent manual Offline transitions (End Trip / Admin Force Offline) against in-flight GET polls
+    if (!local.isTripActive && freshBus.isTripActive && local._manualOfflineUntil) {
+      if (Date.now() < local._manualOfflineUntil) {
+        freshBus.isTripActive = false;
+        freshBus.status = 'Offline';
+        freshBus.speed = 0;
+      } else {
+        delete local._manualOfflineUntil;
+      }
+    }
+    if (!freshBus.isTripActive || freshBus.status === 'Offline') {
+      if (local._manualOfflineUntil && !freshBus.isTripActive) {
+        delete local._manualOfflineUntil;
+      }
+      freshBus.isTripActive = false;
+      freshBus.status = 'Offline';
+      freshBus.speed = 0;
+    }
+  }
+
   startLivePolling() {
     if (this._pollInterval) clearInterval(this._pollInterval);
     let pollCount = 0;
@@ -185,23 +223,7 @@ class StateManager {
               freshBuses.forEach((freshBus) => {
                 const local = this.getBusById(freshBus.id);
                 if (local) {
-                  // Trip State Protection: Only retain active trip if THIS client device is actively running conductor session
-                  if (local.isTripActive && !freshBus.isTripActive) {
-                    const isConductorActive = localStorage.getItem('citybus_active_trip_' + local.id) === 'true';
-                    if (isConductorActive) {
-                      freshBus.isTripActive = true;
-                      freshBus.status = local.status || 'Running';
-                    } else {
-                      freshBus.isTripActive = false;
-                      freshBus.status = 'Offline';
-                      freshBus.speed = 0;
-                    }
-                  }
-                  if (!freshBus.isTripActive || freshBus.status === 'Offline') {
-                    freshBus.isTripActive = false;
-                    freshBus.status = 'Offline';
-                    freshBus.speed = 0;
-                  }
+                  this.reconcilePolledBus(local, freshBus);
 
                   const routesChanged = JSON.stringify(local.assignedRouteIds || []) !== JSON.stringify(freshBus.assignedRouteIds || []);
                   const vetriChanged = Boolean(local.isVetriPayanam) !== Boolean(freshBus.isVetriPayanam);
@@ -289,22 +311,7 @@ class StateManager {
           freshBuses.forEach((freshBus) => {
             const local = this.getBusById(freshBus.id);
             if (local) {
-              if (local.isTripActive && !freshBus.isTripActive) {
-                const isConductorActive = localStorage.getItem('citybus_active_trip_' + local.id) === 'true';
-                if (isConductorActive) {
-                  freshBus.isTripActive = true;
-                  freshBus.status = local.status || 'Running';
-                } else {
-                  freshBus.isTripActive = false;
-                  freshBus.status = 'Offline';
-                  freshBus.speed = 0;
-                }
-              }
-              if (!freshBus.isTripActive || freshBus.status === 'Offline') {
-                freshBus.isTripActive = false;
-                freshBus.status = 'Offline';
-                freshBus.speed = 0;
-              }
+              this.reconcilePolledBus(local, freshBus);
 
               const changed = (
                 local.lat !== freshBus.lat ||
@@ -379,6 +386,11 @@ class StateManager {
     if (!bus) return;
 
     // Mutate local state
+    if (locationData && (locationData.isTripActive === false || locationData.status === 'Offline')) {
+      bus._manualOfflineUntil = Date.now() + 4000;
+    } else if (locationData && locationData.isTripActive === true) {
+      delete bus._manualOfflineUntil;
+    }
     Object.assign(bus, locationData, {
       lastUpdated: new Date().toISOString()
     });

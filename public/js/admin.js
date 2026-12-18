@@ -320,7 +320,12 @@ class AdminController {
           <td>${isOnline ? `${bus.routeProgress || 0}%` : `<span style="color: #94a3b8;">-</span>`}</td>
           <td>${isOnline ? `<span class="status-pill green" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Live</span>` : `<span class="status-pill red" style="font-size: 0.68rem; padding: 1px 6px;"><span class="dot"></span> Offline</span>`}</td>
           <td>
-            <div style="display: flex; gap: 0.4rem;">
+            <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: nowrap;">
+              ${isOnline ? `
+                <button class="btn btn-xs btn-warning" onclick="admin.forceOfflineBus('${bus.id}')" title="Force Bus Offline / End Stuck Trip" style="white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;">
+                  <i data-lucide="power" style="width: 12px; height: 12px;"></i> Force Offline
+                </button>
+              ` : ''}
               <button class="btn btn-xs btn-outline" onclick="admin.editBus('${bus.id}')" title="Edit Bus">
                 <i data-lucide="edit"></i>
               </button>
@@ -592,6 +597,39 @@ class AdminController {
     this.renderFleetMap();
     this.renderKpis();
     window.app.showToast(`Bus ${ busNumber } saved successfully!`, 'success');
+  }
+
+  async forceOfflineBus(busId) {
+    const bus = window.appState.getBusById(busId);
+    if (!bus) return;
+
+    const busLabel = bus.busNumber ? `BUS ${ bus.busNumber }` : busId;
+    if (!confirm(`Force ${ busLabel } Offline?\n\nThis immediately ends its live/stuck trip across Passenger & Admin portals.`)) {
+      return;
+    }
+
+    try {
+      localStorage.removeItem('citybus_active_trip_' + busId);
+    } catch (e) {}
+
+    await window.appState.updateBusLocation(busId, {
+      isTripActive: false,
+      status: 'Offline',
+      speed: 0
+    });
+
+    try {
+      await fetch(`/api/buses/${encodeURIComponent(busId)}/trip`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: false })
+      });
+    } catch (e) {}
+
+    this.renderBusTable();
+    this.renderFleetMap();
+    this.renderKpis();
+    window.app.showToast(`${ busLabel } forced Offline.`, 'info');
   }
 
   async deleteBusPrompt(busId) {

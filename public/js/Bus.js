@@ -38,22 +38,26 @@ class BusController {
     return bus;
   }
 
+  hasCloudActiveTrip(bus = this.getBus()) {
+    return !this.isTripActive && Boolean(
+      bus && bus.isTripActive && (bus.status === 'Running' || bus.status === 'Stopped')
+    );
+  }
+
   init() {
+    // Trips must ONLY activate local GPS broadcasting when the user explicitly clicks "Start Trip".
+    // Preserve remote bus.isTripActive state so drivers can see & clear an unclosed cloud trip.
+    this.isTripActive = false;
+    this._hasExplicitTripState = true;
+
     this.syncBusProfile();
 
     if (!this.mapManager) {
       this.mapManager = new MapManager('condMap', { zoom: 14 });
     }
 
-    // Trips must ONLY start when the user explicitly clicks the "Start Trip" button.
-    // Page load / refresh must always stay in standby / offline mode.
-    this.isTripActive = false;
-    this._hasExplicitTripState = true;
-
     const bus = this.getBus();
     if (bus) {
-      bus.isTripActive = false;
-
       const route = window.appState.getRouteById(bus.routeId);
       if (route && this.mapManager) {
         this.mapManager.clearStops();
@@ -88,8 +92,6 @@ class BusController {
 
     const bus = this.getBus();
     if (bus) {
-      bus.isTripActive = this.isTripActive;
-
       const badge = document.getElementById('condAssignedBusBadge');
       if (badge) badge.textContent = `BUS ${bus.busNumber}`;
 
@@ -152,23 +154,41 @@ class BusController {
    */
   updateTripStatusUI(isActive) {
     this.isTripActive = Boolean(isActive);
+    const cloudActive = this.hasCloudActiveTrip();
 
     const dutyPill = document.getElementById('condDutyPill');
     const dutyText = document.getElementById('condDutyText');
     if (dutyPill && dutyText) {
-      dutyPill.className = this.isTripActive ? 'cockpit-duty-pill active' : 'cockpit-duty-pill standby';
-      dutyText.textContent = this.isTripActive ? 'LIVE ON DUTY' : 'OFFLINE';
+      if (this.isTripActive) {
+        dutyPill.className = 'cockpit-duty-pill active';
+        dutyText.textContent = 'LIVE ON DUTY';
+      } else if (cloudActive) {
+        dutyPill.className = 'cockpit-duty-pill cloud-active';
+        dutyText.textContent = 'STILL LIVE';
+      } else {
+        dutyPill.className = 'cockpit-duty-pill standby';
+        dutyText.textContent = 'OFFLINE';
+      }
     }
 
     const btnStart = document.getElementById('btnCondStartTrip');
     const btnEnd = document.getElementById('btnCondEndTrip');
     if (btnStart) {
       btnStart.disabled = this.isTripActive;
+      const startSub = btnStart.querySelector('.btn-sub-label');
+      if (startSub) {
+        startSub.textContent = cloudActive ? 'Resume Live GPS' : 'Broadcast Live GPS';
+      }
     }
     if (btnEnd) {
-      btnEnd.disabled = !this.isTripActive;
-      btnEnd.style.opacity = this.isTripActive ? '1' : '0.5';
-      btnEnd.style.cursor = this.isTripActive ? 'pointer' : 'not-allowed';
+      const canEndTrip = this.isTripActive || cloudActive;
+      btnEnd.disabled = !canEndTrip;
+      btnEnd.style.opacity = canEndTrip ? '1' : '0.5';
+      btnEnd.style.cursor = canEndTrip ? 'pointer' : 'not-allowed';
+      const endSub = btnEnd.querySelector('.btn-sub-label');
+      if (endSub) {
+        endSub.textContent = cloudActive ? 'End Cloud Trip' : 'Stop Live Broadcast';
+      }
     }
 
     const tripStatusBox = document.getElementById('condTripStatusBox');
@@ -177,16 +197,22 @@ class BusController {
     if (tripStatusBox && statusTitle && statusSubtitle) {
       if (this.isTripActive) {
         tripStatusBox.classList.add('active');
+        tripStatusBox.classList.remove('cloud-active');
         statusTitle.textContent = 'Trip In Progress • Live GPS Active';
         statusSubtitle.textContent = 'Streaming coordinates to passengers & control room';
-      } else {
+      } else if (cloudActive) {
         tripStatusBox.classList.remove('active');
+        tripStatusBox.classList.add('cloud-active');
+        statusTitle.textContent = 'Previous Trip Still Live • Phone GPS Off';
+        statusSubtitle.textContent = 'Tap Start Trip to resume GPS, or End Trip to go Offline';
+      } else {
+        tripStatusBox.classList.remove('active', 'cloud-active');
         statusTitle.textContent = 'Trip Stopped / Offline';
         statusSubtitle.textContent = 'Bus is offline. Press Start Trip to activate live phone GPS broadcast';
       }
     }
 
-    // Toggle active trip console panels vs offline standby notice
+    // Toggle active trip console panels vs offline/cloud-recovery standby notice
     const activeContent = document.getElementById('condActiveTripContent');
     const offlineNotice = document.getElementById('condOfflineNotice');
     if (activeContent) {
@@ -194,6 +220,18 @@ class BusController {
     }
     if (offlineNotice) {
       offlineNotice.style.display = this.isTripActive ? 'none' : 'flex';
+      offlineNotice.classList.toggle('cloud-active', cloudActive);
+      const noticeTitle = document.getElementById('condOfflineNoticeTitle') || offlineNotice.querySelector('h3');
+      const noticeDesc = document.getElementById('condOfflineNoticeDesc') || offlineNotice.querySelector('p');
+      if (noticeTitle && noticeDesc) {
+        if (cloudActive) {
+          noticeTitle.textContent = 'Previous Trip Still Active in Cloud';
+          noticeDesc.innerHTML = 'Passengers still see this bus as <strong>Live</strong> because the previous session ended without clicking End Trip. Press <strong>Start Trip</strong> above to resume live GPS, or <strong>End Trip</strong> to set this bus Offline.';
+        } else {
+          noticeTitle.textContent = 'Bus is Currently Offline';
+          noticeDesc.innerHTML = 'Select your assigned route and press <strong>Start Trip</strong> above to go Live On Duty and activate real-time GPS tracking.';
+        }
+      }
     }
 
     // Refresh map viewport when activating
@@ -366,12 +404,12 @@ class BusController {
       }).catch(() => {});
     } catch (e) {}
 
-    // 7. Express backend sync if reachable
+    // 7. Express backend trip sync if reachable
     try {
-      fetch(`/api/buses/${this.busId}/location`, {
+      fetch(`/api/buses/${encodeURIComponent(this.busId)}/trip`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isTripActive: false, status: 'Offline', speed: 0 }),
+        body: JSON.stringify({ isActive: false }),
         keepalive: true
       }).catch(() => {});
     } catch (e) {}

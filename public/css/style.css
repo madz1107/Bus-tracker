@@ -1087,6 +1087,17 @@ body.female-mode #modalSaveFavorite .form-control:focus {
   transform: translateY(-1px);
 }
 
+.btn-warning {
+  background: #f59e0b;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+}
+
+.btn-warning:hover {
+  background: #d97706;
+  transform: translateY(-1px);
+}
+
 .btn-sm {
   padding: 0.4rem 0.8rem;
   font-size: 0.8rem;
@@ -5022,6 +5033,12 @@ html[data-portal-lock] .login-portal-badge {
   border: 1px solid rgba(52, 211, 153, 0.5);
 }
 
+.cockpit-duty-pill.cloud-active {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+}
+
 .status-pulse-dot {
   width: 8px;
   height: 8px;
@@ -5151,6 +5168,11 @@ html[data-portal-lock] .login-portal-badge {
   border-color: #a7f3d0;
 }
 
+.trip-status-hud.cloud-active {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
 .hud-status-icon-wrap {
   width: 44px;
   height: 44px;
@@ -5169,6 +5191,12 @@ html[data-portal-lock] .login-portal-badge {
   box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
 }
 
+.trip-status-hud.cloud-active .hud-status-icon-wrap {
+  background: #f59e0b;
+  color: white;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
 .hud-status-info {
   flex: 1;
   min-width: 0;
@@ -5185,12 +5213,21 @@ html[data-portal-lock] .login-portal-badge {
   color: #065f46;
 }
 
+.trip-status-hud.cloud-active .hud-status-title {
+  color: #92400e;
+}
+
 .hud-status-subtitle {
   font-size: 0.76rem;
   color: #64748b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.trip-status-hud.cloud-active .hud-status-subtitle {
+  color: #b45309;
+  white-space: normal;
 }
 
 .hud-duration-box {
@@ -6028,6 +6065,25 @@ html[data-portal-lock] .login-portal-badge {
   padding: 24px 20px;
   margin-top: 14px;
   color: #475569;
+}
+
+.offline-standby-card.cloud-active {
+  background: #fffbeb;
+  border: 2px dashed #f59e0b;
+  color: #92400e;
+}
+
+.offline-standby-card.cloud-active .standby-icon-circle {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.offline-standby-card.cloud-active .standby-text-block h3 {
+  color: #92400e;
+}
+
+.offline-standby-card.cloud-active .standby-text-block p {
+  color: #b45309;
 }
 
 .standby-icon-circle {
