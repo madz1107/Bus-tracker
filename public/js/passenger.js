@@ -1212,7 +1212,9 @@ class PassengerController {
 
       allDirectBuses.sort((a, b) => (a.etaMinutes || 0) - (b.etaMinutes || 0));
 
-      const hasVetri = window.appState.buses.some(b => directRouteIds.includes(b.routeId) && b.isVetriPayanam);
+      const hasVetri = directRouteIds.some(rid =>
+        window.appState.getBusesForRoute(rid).some(b => b.isVetriPayanam)
+      );
       const isFemaleFree = this.gender === 'female' && hasVetri;
 
       const ticketTitle = isTa ? 'பயணக் கட்டண விவரம்' : 'Ticket Price Info';
