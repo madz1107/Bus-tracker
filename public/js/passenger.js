@@ -1378,7 +1378,7 @@ class PassengerController {
             <div>
               <div class="transfer-leg-box">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                  <div style="background: var(--theme-accent, #3b82f6); color: white; font-weight: 900; font-size: 0.95rem; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div class="transfer-leg-code leg-1">
                     ${best.leg1.route.code}
                   </div>
                   <div>
@@ -1412,7 +1412,7 @@ class PassengerController {
             <div>
               <div class="transfer-leg-box">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                  <div style="background: #8b5cf6; color: white; font-weight: 900; font-size: 0.95rem; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div class="transfer-leg-code leg-2">
                     ${best.leg2.route.code}
                   </div>
                   <div>
@@ -1560,11 +1560,11 @@ class PassengerController {
     }
 
     targetArea.innerHTML = `
-      <div style="background: #f8fafc; border: 1.5px solid ${legNum === 1 ? 'var(--theme-soft-border, #bfdbfe)' : '#ddd6fe'}; border-radius: 14px; padding: 16px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
+      <div class="transfer-leg-priority-card ${legNum === 1 ? 'leg-1' : 'leg-2'}">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="badge" style="background: ${legNum === 1 ? 'var(--theme-accent, #3b82f6)' : '#8b5cf6'}; color: white; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px;">
+              <span class="badge transfer-leg-badge ${legNum === 1 ? 'leg-1' : 'leg-2'}">
                 ${isTa ? `பேருந்து ${legBusLabel}` : `BUS ${legBusLabel}`}
               </span>
               <strong style="color: #0f172a; font-size: 1rem;">${headerTitle}</strong>

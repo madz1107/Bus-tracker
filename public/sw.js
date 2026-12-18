@@ -7,7 +7,7 @@
  *  - Images / Icons / Third-party CDN static files: Stale-While-Revalidate
  */
 
-const CACHE_NAME = 'nellai72-pwa-v1.2.7';
+const CACHE_NAME = 'nellai72-pwa-v1.2.8';
 
 const PRECACHE_ASSETS = [
   '/',

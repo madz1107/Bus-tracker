@@ -811,20 +811,20 @@ body.female-mode #portalPassenger .fleet-card [style*="color:#2563eb"] {
   color: #db2777 !important;
 }
 
-/* Catch-all for any remaining inline blue styles in passenger portal */
-body.female-mode #portalPassenger :is([style*="#2563eb"], [style*="#3b82f6"]) {
+/* Safe inline overrides in passenger portal (only override matching CSS properties, never hijack white badge text) */
+body.female-mode #portalPassenger :is([style*="color: #2563eb"], [style*="color:#2563eb"], [style*="color: #3b82f6"], [style*="color:#3b82f6"]) {
   color: #db2777 !important;
 }
 
-body.female-mode #portalPassenger [style*="#eff6ff"] {
+body.female-mode #portalPassenger :is([style*="background: #eff6ff"], [style*="background:#eff6ff"]) {
   background: #fdf2f8 !important;
 }
 
-body.female-mode #portalPassenger [style*="#bfdbfe"] {
+body.female-mode #portalPassenger [style*="border"][style*="#bfdbfe"] {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalPassenger :is([style*="#1e40af"], [style*="#1d4ed8"]) {
+body.female-mode #portalPassenger :is([style*="color: #1e40af"], [style*="color:#1e40af"], [style*="color: #1d4ed8"], [style*="color:#1d4ed8"]) {
   color: #be185d !important;
 }
 
@@ -877,6 +877,16 @@ body.female-mode #portalPassenger .transfer-badge {
   background: #fdf2f8 !important;
   color: #db2777 !important;
   border: 1px solid #fbcfe8 !important;
+}
+
+body.female-mode #portalPassenger .transfer-leg-code.leg-1,
+body.female-mode #portalPassenger .transfer-leg-badge.leg-1 {
+  background: linear-gradient(135deg, #ec4899, #db2777) !important;
+  color: #ffffff !important;
+}
+
+body.female-mode #portalPassenger .transfer-leg-priority-card.leg-1 {
+  border-color: #fbcfe8 !important;
 }
 
 body.female-mode #portalPassenger .schedule-inline-box {
@@ -1037,19 +1047,19 @@ body.female-mode #portalWhereIsMyBus .map-action-icon-btn:hover {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalWhereIsMyBus :is([style*="#2563eb"], [style*="#3b82f6"]) {
+body.female-mode #portalWhereIsMyBus :is([style*="color: #2563eb"], [style*="color:#2563eb"], [style*="color: #3b82f6"], [style*="color:#3b82f6"]) {
   color: #db2777 !important;
 }
 
-body.female-mode #portalWhereIsMyBus [style*="#eff6ff"] {
+body.female-mode #portalWhereIsMyBus :is([style*="background: #eff6ff"], [style*="background:#eff6ff"]) {
   background: #fdf2f8 !important;
 }
 
-body.female-mode #portalWhereIsMyBus [style*="#bfdbfe"] {
+body.female-mode #portalWhereIsMyBus [style*="border"][style*="#bfdbfe"] {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalWhereIsMyBus :is([style*="#1e40af"], [style*="#1d4ed8"]) {
+body.female-mode #portalWhereIsMyBus :is([style*="color: #1e40af"], [style*="color:#1e40af"], [style*="color: #1d4ed8"], [style*="color:#1d4ed8"]) {
   color: #be185d !important;
 }
 
@@ -6409,6 +6419,56 @@ body.female-mode .passenger-mode-tab.active {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.transfer-leg-code {
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.transfer-leg-code.leg-1 {
+  background: #3b82f6;
+}
+
+.transfer-leg-code.leg-2 {
+  background: #8b5cf6;
+}
+
+.transfer-leg-priority-card {
+  background: #f8fafc;
+  border: 1.5px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.transfer-leg-priority-card.leg-2 {
+  border-color: #ddd6fe;
+}
+
+.transfer-leg-badge {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.transfer-leg-badge.leg-1 {
+  background: #3b82f6;
+}
+
+.transfer-leg-badge.leg-2 {
+  background: #8b5cf6;
 }
 
 .transfer-leg-box {

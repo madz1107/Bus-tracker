@@ -82,7 +82,7 @@ class MapManager {
 
     const popupHtml = `
       <div style="font-family: var(--font-sans, 'Inter', sans-serif); padding: 4px; min-width: 200px;">
-        <h4 style="margin: 0 0 6px; font-weight: 800; color: #1e40af; font-size: 14px;">🚌 BUS ${bus.busNumber}</h4>
+        <h4 style="margin: 0 0 6px; font-weight: 800; color: var(--theme-accent-strong, #1e40af); font-size: 14px;">🚌 BUS ${bus.busNumber}</h4>
         <div style="font-size: 12px; color: #475569; margin-bottom: 2px;"><strong>Reg:</strong> ${bus.regNumber || 'N/A'}</div>
         <div style="font-size: 12px; color: #475569; margin-bottom: 2px;"><strong>Speed:</strong> ${bus.speed || 0} km/h</div>
         <div style="font-size: 12px; color: #475569; margin-bottom: 2px;"><strong>Current Stop:</strong> ${bus.currentStopName || 'En route'}</div>
