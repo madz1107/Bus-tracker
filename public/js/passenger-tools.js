@@ -184,8 +184,8 @@
       const lastLbl = isTa ? 'கடைசி பேருந்து' : 'Last Bus';
       const freqLbl = isTa ? 'இடைவெளி' : 'Frequency';
       const viewBtnLbl = isTa ? 'முழு அட்டவணை' : 'Full Schedule';
-      const statusPillBg = info.status === 'ended' ? '#fef2f2' : '#eff6ff';
-      const statusPillColor = info.status === 'ended' ? '#b91c1c' : '#1d4ed8';
+      const statusPillBg = info.status === 'ended' ? '#fef2f2' : 'var(--theme-soft-bg, #eff6ff)';
+      const statusPillColor = info.status === 'ended' ? '#b91c1c' : 'var(--theme-accent-strong, #1d4ed8)';
 
       return `
         <div class="schedule-inline-box">

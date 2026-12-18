@@ -18,7 +18,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="/css/style.css?v=1.2.6">
+  <link rel="stylesheet" href="/css/style.css?v=1.2.7">
 
   <!-- Instant Portal & Flavor Preloader: Routes /, /passenger, /bus, /admin to dedicated login pages with ZERO flicker -->
   <script>
@@ -428,9 +428,9 @@
           <div id="panelStopToStop" class="search-card passenger-panel active" style="margin-bottom: 1.5rem;">
             <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.25rem;">
               <h3 style="margin: 0; color: #0f172a; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                <i data-lucide="compass" style="color: #2563eb; width: 20px; height: 20px;"></i> <span>Plan Journey: Stop to Stop</span>
+                <i data-lucide="compass" style="color: var(--theme-accent, #2563eb); width: 20px; height: 20px;"></i> <span>Plan Journey: Stop to Stop</span>
               </h3>
-              <span style="font-size: 0.78rem; background: #eff6ff; color: #2563eb; padding: 3px 10px; border-radius: 9999px; font-weight: 700; border: 1px solid #bfdbfe;">
+              <span style="font-size: 0.78rem; background: var(--theme-soft-bg, #eff6ff); color: var(--theme-accent, #2563eb); padding: 3px 10px; border-radius: 9999px; font-weight: 700; border: 1px solid var(--theme-soft-border, #bfdbfe);">
                 ⚡ All Stops Connected
               </span>
             </div>
@@ -444,7 +444,7 @@
 
             <div style="display: flex; align-items: center; justify-content: center; padding-bottom: 2px;">
               <button type="button" class="btn btn-outline" style="border-radius: 50%; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.06); background: #fff;" onclick="passenger.swapGlobalStops()" title="Swap From and To">
-                <i data-lucide="arrow-left-right" style="width: 17px; height: 17px; color: #2563eb;"></i>
+                <i data-lucide="arrow-left-right" style="width: 17px; height: 17px; color: var(--theme-accent, #2563eb);"></i>
               </button>
             </div>
 
@@ -465,7 +465,7 @@
             <div class="routes-directory-card">
               <div class="routes-dir-header">
                 <h3 class="routes-dir-title">
-                  <i data-lucide="route" style="color: #2563eb;"></i> <span data-i18n="allRoutesDirectory">Tirunelveli Bus Routes Directory</span>
+                  <i data-lucide="route" style="color: var(--theme-accent, #2563eb);"></i> <span data-i18n="allRoutesDirectory">Tirunelveli Bus Routes Directory</span>
                 </h3>
                 <p class="routes-dir-subtitle" data-i18n="routesDirSubtitle">Click on any route below to select it and choose your boarding & deboarding stops.</p>
               </div>
@@ -489,7 +489,7 @@
               </div>
 
               <!-- Route Specific Journey Selector (Revealed when a route row is selected) -->
-              <div id="routeSelectedBox" style="display: none; margin-top: 1.25rem; padding: 1.25rem; background: #f8fafc; border: 2px solid #3b82f6; border-radius: 12px; box-shadow: 0 4px 12px rgba(59,130,246,0.08);">
+              <div id="routeSelectedBox" style="display: none; margin-top: 1.25rem; padding: 1.25rem; background: #f8fafc; border: 2px solid var(--theme-card-border, #3b82f6); border-radius: 12px; box-shadow: 0 4px 12px var(--theme-card-shadow, rgba(59,130,246,0.08));">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem;">
                   <h4 id="routeSelectedBoxTitle" style="margin: 0; color: #0f172a; font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
                     <!-- Populated dynamically -->
@@ -1659,19 +1659,19 @@
           <div style="font-size: 0.8rem; font-weight: 800; color: #475569; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Alert Options</div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #1e293b; cursor: pointer;">
-              <input type="checkbox" id="alarmSoundCheck" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
+              <input type="checkbox" id="alarmSoundCheck" checked style="accent-color: var(--transit-blue, #2563eb); width: 16px; height: 16px;">
               <span>🔔 Notification Sound</span>
             </label>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #1e293b; cursor: pointer;">
-              <input type="checkbox" id="alarmPushCheck" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
+              <input type="checkbox" id="alarmPushCheck" checked style="accent-color: var(--transit-blue, #2563eb); width: 16px; height: 16px;">
               <span>📢 Push Alert</span>
             </label>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #1e293b; cursor: pointer;">
-              <input type="checkbox" id="alarmVibrateCheck" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
+              <input type="checkbox" id="alarmVibrateCheck" checked style="accent-color: var(--transit-blue, #2563eb); width: 16px; height: 16px;">
               <span>📳 Phone Vibration</span>
             </label>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #1e293b; cursor: pointer;" title="Also play sound when bus departs any stop en route">
-              <input type="checkbox" id="alarmDepartingCheck" checked style="accent-color: #2563eb; width: 16px; height: 16px;">
+              <input type="checkbox" id="alarmDepartingCheck" checked style="accent-color: var(--transit-blue, #2563eb); width: 16px; height: 16px;">
               <span>🚀 Departed Stop Alert</span>
             </label>
           </div>
@@ -1682,7 +1682,7 @@
           <button type="button" class="btn btn-outline" style="flex: 1; padding: 10px; font-weight: 700; border-radius: 10px; justify-content: center;" onclick="proximityAlarm.testChime()">
             <i data-lucide="volume-2"></i> Test Sound
           </button>
-          <button type="submit" class="btn btn-primary" style="flex: 1.6; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); padding: 10px; font-weight: 700; border-radius: 10px; justify-content: center; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);">
+          <button type="submit" class="btn btn-primary alarm-submit-btn" style="flex: 1.6; padding: 10px; font-weight: 700; border-radius: 10px; justify-content: center;">
             <i data-lucide="bell"></i> Activate Alarm
           </button>
         </div>
@@ -1722,7 +1722,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 1.5rem;">
           <div>
             <div style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Distance</div>
-            <div style="font-size: 1.15rem; font-weight: 800; color: #2563eb;" id="triggeredAlarmDistanceVal">450m</div>
+            <div style="font-size: 1.15rem; font-weight: 800; color: var(--theme-accent, #2563eb);" id="triggeredAlarmDistanceVal">450m</div>
           </div>
           <div>
             <div style="font-size: 0.72rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Live ETA</div>
@@ -1794,7 +1794,7 @@
         <!-- Boarding & Destination Stops Grid -->
         <div class="modal-two-col-grid">
           <div class="form-group">
-            <label for="favModalStopSelect" style="font-weight: 700; font-size: 0.82rem; color: #334155; margin-bottom: 5px; display: block;"><i data-lucide="map-pin" style="width: 13px; height: 13px; color: #2563eb;"></i> Boarding Stop</label>
+            <label for="favModalStopSelect" style="font-weight: 700; font-size: 0.82rem; color: #334155; margin-bottom: 5px; display: block;"><i data-lucide="map-pin" style="width: 13px; height: 13px; color: var(--theme-accent, #2563eb);"></i> Boarding Stop</label>
             <select id="favModalStopSelect" class="form-control" onchange="passenger.onFavModalStopChanged()">
               <!-- Populated dynamically -->
             </select>
@@ -1825,12 +1825,12 @@
   <!-- ======================================================== -->
   <div class="modal-overlay" id="timetableModal">
     <div class="modal-card modal-card-medium" style="max-width: 640px;">
-      <div class="modal-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff;">
+      <div class="modal-header timetable-modal-header" style="color: #fff;">
         <div>
           <div class="modal-title" style="color: #fff;">
             <i data-lucide="calendar-clock"></i> <span data-i18n="timetableModalTitle">Bus Scheduled Timetable</span>
           </div>
-          <div style="font-size: 0.78rem; color: #dbeafe;" data-i18n="timetableModalSub">First bus, last bus, frequency &amp; day departures</div>
+          <div class="timetable-modal-sub" style="font-size: 0.78rem;" data-i18n="timetableModalSub">First bus, last bus, frequency &amp; day departures</div>
         </div>
         <button type="button" class="modal-close-btn" style="color: #fff;" onclick="passengerTools.closeTimetableModal()"><i data-lucide="x"></i></button>
       </div>
@@ -1879,15 +1879,15 @@
   <script src="/js/geo-engine.js?v=1.2.0"></script>
   <script src="/js/state.js?v=1.2.6"></script>
   <script src="/js/priority-engine.js?v=1.2.0"></script>
-  <script src="/js/map-manager.js?v=1.2.0"></script>
+  <script src="/js/map-manager.js?v=1.2.7"></script>
   <script src="/js/proximity-alarm.js?v=1.2.0"></script>
-  <script src="/js/passenger-tools.js?v=1.2.0"></script>
-  <script src="/js/passenger.js?v=1.2.5"></script>
-  <script src="/js/where-is-my-bus.js?v=1.2.3"></script>
+  <script src="/js/passenger-tools.js?v=1.2.7"></script>
+  <script src="/js/passenger.js?v=1.2.7"></script>
+  <script src="/js/where-is-my-bus.js?v=1.2.7"></script>
   <script src="/js/Bus.js?v=1.2.6"></script>
   <script src="/js/admin.js?v=1.2.6"></script>
-  <script src="/js/pwa.js?v=1.2.0"></script>
-  <script src="/js/app.js?v=1.2.0"></script>
+  <script src="/js/pwa.js?v=1.2.7"></script>
+  <script src="/js/app.js?v=1.2.7"></script>
 
 </body>
 </html>

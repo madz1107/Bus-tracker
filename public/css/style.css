@@ -11,6 +11,16 @@
   --primary-border: #bfdbfe;
 
   --transit-blue: #1e40af;
+
+  /* Semantic Active Theme Tokens (overridden cleanly in Female mode) */
+  --theme-accent: #2563eb;
+  --theme-accent-strong: #1d4ed8;
+  --theme-soft-bg: #eff6ff;
+  --theme-soft-bg-alt: #dbeafe;
+  --theme-soft-border: #bfdbfe;
+  --theme-border-strong: #93c5fd;
+  --theme-card-border: #3b82f6;
+  --theme-card-shadow: rgba(59, 130, 246, 0.08);
   --emerald: #10b981;
   --emerald-light: #ecfdf5;
   --emerald-border: #a7f3d0;
@@ -463,6 +473,25 @@ body.lang-ta {
    When Male mode is active, 100% blue colors apply without any changes.
    ======================================================== */
 
+/* Scoped Root Theme Tokens for Female Mode (Passenger Views + Modals only) */
+body.female-mode:not(.portal-admin):not(.portal-bus) {
+  --primary: #f472b6;
+  --primary-hover: #ec4899;
+  --primary-light: #fdf2f8;
+  --primary-border: #fbcfe8;
+  --transit-blue: #db2777;
+  --theme-accent: #db2777;
+  --theme-accent-strong: #be185d;
+  --theme-soft-bg: #fdf2f8;
+  --theme-soft-bg-alt: #fce7f3;
+  --theme-soft-border: #fbcfe8;
+  --theme-border-strong: #f9a8d4;
+  --theme-card-border: #f472b6;
+  --theme-card-shadow: rgba(244, 114, 182, 0.14);
+  --shadow-glow: 0 0 25px rgba(244, 114, 182, 0.25);
+  accent-color: #db2777;
+}
+
 /* Header & Navigation in Female Mode (Passenger Only - Never in Admin or Bus) */
 body.female-mode:not(.portal-admin):not(.portal-bus) #appHeader .logo-icon-wrap {
   background: linear-gradient(135deg, #f472b6, #fb7185) !important;
@@ -782,9 +811,9 @@ body.female-mode #portalPassenger .fleet-card [style*="color:#2563eb"] {
   color: #db2777 !important;
 }
 
-/* Catch-all for any inline blue styles in passenger portal */
-body.female-mode #portalPassenger [style*="#2563eb"] {
-  color: #f472b6 !important;
+/* Catch-all for any remaining inline blue styles in passenger portal */
+body.female-mode #portalPassenger :is([style*="#2563eb"], [style*="#3b82f6"]) {
+  color: #db2777 !important;
 }
 
 body.female-mode #portalPassenger [style*="#eff6ff"] {
@@ -795,12 +824,69 @@ body.female-mode #portalPassenger [style*="#bfdbfe"] {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalPassenger [style*="#1e40af"] {
-  color: #db2777 !important;
+body.female-mode #portalPassenger :is([style*="#1e40af"], [style*="#1d4ed8"]) {
+  color: #be185d !important;
 }
 
-body.female-mode #portalPassenger [style*="#3b82f6"] {
-  color: #f472b6 !important;
+/* Connecting Journey, Routes Table, Daily Commute, Timetable & PWA in Female Mode */
+body.female-mode:not(.portal-admin):not(.portal-bus) .pwa-install-btn {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border-color: #fbcfe8 !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) .pwa-install-btn:hover {
+  background: linear-gradient(135deg, #f472b6, #fb7185) !important;
+  color: #ffffff !important;
+  border-color: #f472b6 !important;
+  box-shadow: 0 4px 10px rgba(244, 114, 182, 0.3) !important;
+}
+
+body.female-mode #portalPassenger .routes-interactive-table tr.selected-route-row {
+  background: #fdf2f8 !important;
+  border-left-color: #ec4899 !important;
+}
+
+body.female-mode #portalPassenger #routeSelectedBox {
+  border-color: #f472b6 !important;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.14) !important;
+}
+
+body.female-mode #portalPassenger .fav-route-pill {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border-color: #fbcfe8 !important;
+}
+
+body.female-mode #portalPassenger .fav-1tap-btn {
+  background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%) !important;
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.3) !important;
+}
+
+body.female-mode #portalPassenger .fav-1tap-btn:hover {
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%) !important;
+  box-shadow: 0 6px 16px rgba(244, 114, 182, 0.4) !important;
+}
+
+body.female-mode #portalPassenger .transfer-journey-card {
+  border-color: #f472b6 !important;
+  box-shadow: 0 10px 25px -5px rgba(244, 114, 182, 0.16) !important;
+}
+
+body.female-mode #portalPassenger .transfer-badge {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border: 1px solid #fbcfe8 !important;
+}
+
+body.female-mode #portalPassenger .schedule-inline-box {
+  border-color: #fbcfe8 !important;
+}
+
+body.female-mode :is(.status-pill.blue, .status-pill.arriving) {
+  background: #fdf2f8 !important;
+  color: #db2777 !important;
+  border-color: #fbcfe8 !important;
 }
 
 /* Nearest Stop Map Portal (Opened from Passenger Portal) */
@@ -951,9 +1037,8 @@ body.female-mode #portalWhereIsMyBus .map-action-icon-btn:hover {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalWhereIsMyBus [style*="#2563eb"],
-body.female-mode #portalWhereIsMyBus [style*="#3b82f6"] {
-  color: #f472b6 !important;
+body.female-mode #portalWhereIsMyBus :is([style*="#2563eb"], [style*="#3b82f6"]) {
+  color: #db2777 !important;
 }
 
 body.female-mode #portalWhereIsMyBus [style*="#eff6ff"] {
@@ -964,23 +1049,59 @@ body.female-mode #portalWhereIsMyBus [style*="#bfdbfe"] {
   border-color: #fbcfe8 !important;
 }
 
-body.female-mode #portalWhereIsMyBus [style*="#1e40af"] {
-  color: #db2777 !important;
+body.female-mode #portalWhereIsMyBus :is([style*="#1e40af"], [style*="#1d4ed8"]) {
+  color: #be185d !important;
 }
 
-/* Modals (Save Favorite Commute & Proximity Alarm) in Female Mode */
-body.female-mode #modalAlarm .btn-primary,
-body.female-mode #modalSaveFavorite .btn-primary {
+/* Base defaults for Timetable Modal Header & Alarm Submit (overridden in Female mode) */
+.alarm-submit-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.timetable-modal-header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.timetable-modal-sub {
+  color: #dbeafe;
+}
+
+/* Passenger Modals (Proximity Alarm, Save Favorite, Scheduled Timetable & iOS PWA) in Female Mode */
+body.female-mode:not(.portal-admin):not(.portal-bus) :is(#proximityAlarmModal, #timetableModal, #pwaIosModal) .btn-primary {
   background: linear-gradient(135deg, #f472b6, #fb7185) !important;
   border: none !important;
   color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(244, 114, 182, 0.35) !important;
+  box-shadow: 0 3px 10px rgba(244, 114, 182, 0.35) !important;
 }
 
-body.female-mode #modalAlarm .form-control:focus,
-body.female-mode #modalSaveFavorite .form-control:focus {
+body.female-mode:not(.portal-admin):not(.portal-bus) :is(#proximityAlarmModal, #saveFavoriteModal, #timetableModal) .form-control:focus {
   border-color: #f472b6 !important;
   box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.25) !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) #alarmTriggerHelp {
+  color: #be185d !important;
+  background: #fdf2f8 !important;
+  border-color: #fbcfe8 !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) #triggeredAlarmDistanceVal {
+  color: #db2777 !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) #timetableModal .modal-header {
+  background: linear-gradient(135deg, #be185d 0%, #ec4899 100%) !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) #timetableModal .timetable-modal-sub {
+  color: #fce7f3 !important;
+}
+
+body.female-mode:not(.portal-admin):not(.portal-bus) .timetable-next-banner:not(.ended) {
+  background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%) !important;
+  border-color: #f9a8d4 !important;
+  color: #831843 !important;
 }
 
 /* ========================================================
@@ -1689,6 +1810,24 @@ body.female-mode #modalSaveFavorite .form-control:focus {
     box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
     transform: scale(1.02);
   }
+}
+
+@keyframes pulse-arriving-pink {
+
+  0%,
+  100% {
+    box-shadow: 0 0 4px rgba(244, 114, 182, 0.25);
+    transform: scale(1);
+  }
+
+  50% {
+    box-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+    transform: scale(1.02);
+  }
+}
+
+body.female-mode :is(.status-pill.blue, .status-pill.arriving) {
+  animation-name: pulse-arriving-pink;
 }
 
 .fleet-filter-pills {
@@ -3848,7 +3987,7 @@ html[data-portal-lock] .login-portal-badge {
   font-weight: 600;
 }
 
-.route-card-meta > span {
+.route-card-meta>span {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -6691,9 +6830,245 @@ body.female-mode .passenger-mode-tab.active {
   letter-spacing: 0.04em;
 }
 
+/* QR Code Scanner & Poster */
+.qr-viewfinder-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 280px;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-video-feed {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-scan-frame {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border: 3px solid rgba(59, 130, 246, 0.9);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.42);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.qr-scan-laser {
+  width: 100%;
+  height: 2px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: qrLaserScan 2s ease-in-out infinite;
+}
+
+@keyframes qrLaserScan {
+
+  0%,
+  100% {
+    transform: translateY(12px);
+  }
+
+  50% {
+    transform: translateY(164px);
+  }
+}
+
+.qr-camera-fallback {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.45;
+}
+
+.qr-status-banner {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.qr-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.qr-manual-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.qr-manual-form input {
+  flex: 1;
+}
+
+.qr-poster-card {
+  margin-top: 1rem;
+  padding: 1.15rem;
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.qr-poster-brand {
+  display: inline-block;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.4rem;
+}
+
+.qr-poster-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.qr-poster-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin: 0.2rem 0 0.75rem;
+}
+
+.qr-poster-canvas {
+  max-width: 210px;
+  height: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.qr-poster-url {
+  margin-top: 0.55rem;
+  font-size: 0.7rem;
+  color: #64748b;
+  word-break: break-all;
+}
+
+/* Offline Mode Banner & Cached Fare Table */
+.offline-status-banner {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #f59e0b;
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.offline-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.offline-banner-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f59e0b;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.offline-banner-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.offline-banner-desc {
+  font-size: 0.78rem;
+  color: #78350f;
+}
+
+.offline-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.offline-stat-pill {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.offline-stat-pill .lbl {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.offline-stat-pill .val {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.offline-fare-header-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: #334155;
+  margin-bottom: 0.55rem;
+}
+
+.offline-fare-table th,
+.offline-fare-table td {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.82rem;
+}
+
 @media (max-width: 640px) {
 
-  .timetable-kpi-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .timetable-kpi-grid,
+  .offline-status-grid {
+    .timetable-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .qr-actions-bar>* {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
   }
 }

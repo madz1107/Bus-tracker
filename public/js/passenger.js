@@ -324,7 +324,7 @@ class PassengerController {
       const isTa = window.I18n && window.I18n.getLanguage() === 'ta';
       const schedInfo = window.ScheduleHelper ? window.ScheduleHelper.getNextDepartureInfo(r, 0, isTa) : null;
       const schedChip = schedInfo
-        ? `<div style="font-size: 0.74rem; color: #1d4ed8; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        ? `<div style="font-size: 0.74rem; color: var(--theme-accent-strong, #1d4ed8); font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
              <span>🕐 ${schedInfo.firstBusStr} – ${schedInfo.lastBusStr} • ${isTa ? `${schedInfo.schedule.frequencyMins} நிமி.` : `Every ${schedInfo.schedule.frequencyMins}m`}</span>
            </div>`
         : '';
@@ -483,15 +483,19 @@ class PassengerController {
     }
 
     const currentPortal = (window.app && window.app.currentPortal) ? window.app.currentPortal : 'passenger';
+    const themeMeta = document.getElementById('themeColorMeta');
     if (currentPortal === 'admin' || currentPortal === 'Bus') {
       document.body.classList.remove('female-mode');
+      if (themeMeta) themeMeta.content = '#2563eb';
       return;
     }
 
     if (this.gender === 'female') {
       document.body.classList.add('female-mode');
+      if (themeMeta) themeMeta.content = '#db2777';
     } else {
       document.body.classList.remove('female-mode');
+      if (themeMeta) themeMeta.content = '#2563eb';
     }
   }
 
@@ -1374,7 +1378,7 @@ class PassengerController {
             <div>
               <div class="transfer-leg-box">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                  <div style="background: #3b82f6; color: white; font-weight: 900; font-size: 0.95rem; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div style="background: var(--theme-accent, #3b82f6); color: white; font-weight: 900; font-size: 0.95rem; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     ${best.leg1.route.code}
                   </div>
                   <div>
@@ -1556,11 +1560,11 @@ class PassengerController {
     }
 
     targetArea.innerHTML = `
-      <div style="background: #f8fafc; border: 1.5px solid ${legNum === 1 ? '#bfdbfe' : '#ddd6fe'}; border-radius: 14px; padding: 16px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
+      <div style="background: #f8fafc; border: 1.5px solid ${legNum === 1 ? 'var(--theme-soft-border, #bfdbfe)' : '#ddd6fe'}; border-radius: 14px; padding: 16px; margin-top: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="badge" style="background: ${legNum === 1 ? '#3b82f6' : '#8b5cf6'}; color: white; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px;">
+              <span class="badge" style="background: ${legNum === 1 ? 'var(--theme-accent, #3b82f6)' : '#8b5cf6'}; color: white; font-weight: 800; font-size: 0.78rem; padding: 3px 10px; border-radius: 6px;">
                 ${isTa ? `பேருந்து ${legBusLabel}` : `BUS ${legBusLabel}`}
               </span>
               <strong style="color: #0f172a; font-size: 1rem;">${headerTitle}</strong>
@@ -2024,7 +2028,7 @@ class PassengerController {
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; font-size: 0.8rem; font-weight: 700;">
-            <span style="color: ${!isOnline ? '#64748b' : '#2563eb'}; display: flex; align-items: center; gap: 4px;">
+            <span style="color: ${!isOnline ? '#64748b' : 'var(--theme-accent, #2563eb)'}; display: flex; align-items: center; gap: 4px;">
               ${trackRadarText} <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
             </span>
             <button class="btn btn-xs btn-warning" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-weight: 700; padding: 3px 8px;" onclick="event.stopPropagation(); window.proximityAlarm.openAlarmModal('${bus.id}')" title="Set Arrival Alarm">

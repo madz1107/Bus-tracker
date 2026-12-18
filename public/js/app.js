@@ -183,6 +183,8 @@ class AppController {
       if (tabAdmin) tabAdmin.style.display = 'none';
       if (genderToggle) genderToggle.style.display = 'inline-flex';
       if (langToggle) langToggle.style.display = 'inline-flex';
+      document.body.classList.remove('portal-bus');
+      document.body.classList.remove('portal-admin');
     } else if (user.role === 'Bus') {
       // Bus only sees Bus console - NO male/female controls
       if (tabPassenger) tabPassenger.style.display = 'none';
@@ -193,6 +195,7 @@ class AppController {
       if (langToggle) langToggle.style.display = 'none';
       document.body.classList.remove('female-mode');
       document.body.classList.remove('portal-admin');
+      document.body.classList.add('portal-bus');
     } else if (user.role === 'admin') {
       // Admin sees Fleet Admin control center - NO male/female controls
       if (tabPassenger) tabPassenger.style.display = 'none';
@@ -202,6 +205,7 @@ class AppController {
       if (genderToggle) genderToggle.style.display = 'none';
       if (langToggle) langToggle.style.display = 'none';
       document.body.classList.remove('female-mode');
+      document.body.classList.remove('portal-bus');
       document.body.classList.add('portal-admin');
     }
   }
@@ -581,20 +585,27 @@ class AppController {
 
     // Apply female-mode theme across all passenger screens (Passenger, Where Is My Bus, Nearest Stop Map)
     // Strictly removed only when in staff portals (Bus or admin)
+    const themeMeta = document.getElementById('themeColorMeta');
     if (portalName === 'Bus' || portalName === 'admin') {
       document.body.classList.remove('female-mode');
       if (portalName === 'admin') {
         document.body.classList.add('portal-admin');
+        document.body.classList.remove('portal-bus');
       } else {
         document.body.classList.remove('portal-admin');
+        document.body.classList.add('portal-bus');
       }
+      if (themeMeta) themeMeta.content = '#2563eb';
     } else {
       document.body.classList.remove('portal-admin');
+      document.body.classList.remove('portal-bus');
       const g = localStorage.getItem('citybus_passenger_gender') || 'male';
       if (g === 'female') {
         document.body.classList.add('female-mode');
+        if (themeMeta) themeMeta.content = '#db2777';
       } else {
         document.body.classList.remove('female-mode');
+        if (themeMeta) themeMeta.content = '#2563eb';
       }
     }
 
@@ -682,7 +693,7 @@ class AppController {
     if (user) {
       pill.innerHTML = `
         <div class="user-badge-pill">
-          <i data-lucide="user-check" style="width: 16px; height: 16px; color: #2563eb;"></i>
+          <i data-lucide="user-check" style="width: 16px; height: 16px; color: var(--theme-accent, #2563eb);"></i>
           <span>${user.name}</span>
           <span class="role-tag">${user.role}</span>
           <button class="btn btn-xs btn-outline" onclick="app.logout()" title="Sign Out" style="padding: 0.2rem 0.5rem; margin-left: 0.25rem;">

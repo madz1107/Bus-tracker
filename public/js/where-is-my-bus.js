@@ -353,7 +353,7 @@ class WhereIsMyBusController {
       const arrivingNowText = window.I18n && window.I18n.getLanguage() === 'ta' ? 'இப்போது வந்தடைகிறது ⚡' : 'Arriving Now ⚡';
       const minText = window.I18n && window.I18n.getLanguage() === 'ta' ? 'நிமிடம்' : 'min';
       if (isArrivingNext && bus.isTripActive) {
-        nextEta.innerHTML = `<span style="color: #2563eb; font-weight: 800;">${arrivingNowText}</span> (${bus.distanceToNextKm || 0} km)`;
+        nextEta.innerHTML = `<span style="color: var(--theme-accent, #2563eb); font-weight: 800;">${arrivingNowText}</span> (${bus.distanceToNextKm || 0} km)`;
       } else {
         nextEta.textContent = `${bus.etaMinutes || 0} ${minText} (${bus.distanceToNextKm || 0} km)`;
       }
@@ -494,7 +494,7 @@ class WhereIsMyBusController {
             <div class="stop-node-meta">
               <span>${stopLabel} #${stop.sequence}</span>
               ${!isReached ? `<span>• ${distKm} ${kmAwayText}</span>` : ''}
-              ${isNextTarget ? `<span style="color: #2563eb; font-weight: 700;">• ${nextApproachingText}</span>` : ''}
+              ${isNextTarget ? `<span style="color: var(--theme-accent, #2563eb); font-weight: 700;">• ${nextApproachingText}</span>` : ''}
             </div>
           </div>
         </div>
@@ -577,9 +577,9 @@ class WhereIsMyBusController {
         etaDisplay = `<strong style="color: #059669;">${text}</strong>`;
       } else if (isArriving) {
         const text = window.I18n && window.I18n.getLanguage() === 'ta' ? 'இப்போது வந்தடைகிறது ⚡' : 'Arriving Now ⚡';
-        etaDisplay = `<strong style="color: #2563eb;">${text}</strong>`;
+        etaDisplay = `<strong style="color: var(--theme-accent, #2563eb);">${text}</strong>`;
       } else {
-        etaDisplay = `<strong style="color: #2563eb;">${etaObj.text}</strong>`;
+        etaDisplay = `<strong style="color: var(--theme-accent, #2563eb);">${etaObj.text}</strong>`;
       }
 
       return `

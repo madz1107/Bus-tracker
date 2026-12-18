@@ -169,7 +169,7 @@ class MapManager {
             ${rankedApproaching.map((item) => `
               <div style="display: flex; justify-content: space-between; font-size: 12px; margin-top: 2px;">
                 <span>${item.rankBadge} BUS ${item.busNumber}</span>
-                <strong style="color: #2563eb;">${item.etaText} (${item.distanceKm} km)</strong>
+                <strong style="color: var(--theme-accent, #2563eb);">${item.etaText} (${item.distanceKm} km)</strong>
               </div>
             `).join('')}
           </div>
