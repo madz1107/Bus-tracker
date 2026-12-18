@@ -1323,9 +1323,12 @@ class PassengerController {
       const hasVetri2 = window.appState.getBusesForRoute(best.leg2.route.id).some(b => b.isVetriPayanam);
       const isFemaleFree1 = this.gender === 'female' && hasVetri1;
       const isFemaleFree2 = this.gender === 'female' && hasVetri2;
+      const effectiveLeg1Fare = isFemaleFree1 ? 0 : (best.leg1.fare || 5);
+      const effectiveLeg2Fare = isFemaleFree2 ? 0 : (best.leg2.fare || 5);
+      const effectiveTotalFare = effectiveLeg1Fare + effectiveLeg2Fare;
       const totalFareStr = (this.gender === 'female' && isFemaleFree1 && isFemaleFree2)
         ? (isTa ? 'வெற்றிப் பயணம் : இலவசம்' : 'Vetri Payanam : Free')
-        : `₹${best.totalFare}`;
+        : `₹${effectiveTotalFare}`;
 
       const leg1BusLabel = this.getLegBusNumberLabel(best.leg1.route, leg1Buses);
       const leg2BusLabel = this.getLegBusNumberLabel(best.leg2.route, leg2Buses);
